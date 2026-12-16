@@ -492,7 +492,7 @@ __metadata:
     "@lucide/svelte": "npm:^1.86"
     "@playwright/test": "npm:^1.65"
     "@sveltejs/adapter-static": "npm:^4.0.1"
-    "@sveltejs/kit": "npm:^3.4"
+    "@sveltejs/kit": "npm:^3.5"
     "@sveltejs/vite-plugin-svelte": "npm:^7"
     "@types/node": "npm:^26"
     "@types/three": "npm:^0.187.0"
@@ -1190,15 +1190,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sveltejs/kit@npm:^3.4":
-  version: 3.4.1
-  resolution: "@sveltejs/kit@npm:3.4.1"
+"@sveltejs/kit@npm:^3.5":
+  version: 3.5.2
+  resolution: "@sveltejs/kit@npm:3.5.2"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     "@rolldown/pluginutils": "npm:^1.0.1"
     "@standard-schema/spec": "npm:^1.1.0"
     cookie: "npm:^2.0.1"
-    devalue: "npm:^5.9.4"
+    devalue: "npm:^6.0.4"
     esm-env: "npm:^1.2.2"
     magic-string: "npm:^1.2.3"
     mrmime: "npm:^2.0.1"
@@ -1207,7 +1207,7 @@ __metadata:
     "@opentelemetry/api": ^1.0.0
     "@sveltejs/vite-plugin-svelte": ^7.0.0
     svelte: ^5.57.1
-    typescript: ^6.0.0
+    typescript: ^6.0.0 || ^7.1.0
     vite: ^8.0.12
   peerDependenciesMeta:
     "@opentelemetry/api":
@@ -1216,7 +1216,7 @@ __metadata:
       optional: true
   bin:
     svelte-kit: svelte-kit.js
-  checksum: 10/f711931f522f0f7623f4ac10d0d82f93e7f12e0feb2699ddb37f3ef241bd3e9ed511c1b4c4ea0e8436f2001476d21fbb23c29f75b649d19576d6c13a4ac6af74
+  checksum: 10/3a45798142d2393fa2c8040916b7a624fef18366525c6608355a1b41c3745d456fcca68e1f0276f591ecbe9b88c0be6ec3c7c0b19e280482bdf889ba6308b8d6
   languageName: node
   linkType: hard
 
@@ -2117,13 +2117,6 @@ __metadata:
   version: 2.1.2
   resolution: "detect-libc@npm:2.1.2"
   checksum: 10/b736c8d97d5d46164c0d1bed53eb4e6a3b1d8530d460211e2d52f1c552875e706c58a5376854e4e54f8b828c9cada58c855288c968522eb93ac7696d65970766
-  languageName: node
-  linkType: hard
-
-"devalue@npm:^5.9.4":
-  version: 5.9.4
-  resolution: "devalue@npm:5.9.4"
-  checksum: 10/0cc1125e5d2e6c40d92b33fde5671106b07aa33a2b9d7cee47aa7b49e7ea38ffc3d37b3203cdfccfe81e864e71d6cb62e7ee459b61b6ddac2724c08208a18f13
   languageName: node
   linkType: hard
 
@@ -4030,8 +4023,8 @@ __metadata:
   linkType: hard
 
 "svelte@npm:^5.60":
-  version: 5.60.0
-  resolution: "svelte@npm:5.60.0"
+  version: 5.60.2
+  resolution: "svelte@npm:5.60.2"
   dependencies:
     "@jridgewell/remapping": "npm:^2.3.5"
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
@@ -4048,7 +4041,7 @@ __metadata:
     locate-character: "npm:^3.0.0"
     magic-string: "npm:^0.30.11"
     zimmerframe: "npm:^1.1.2"
-  checksum: 10/df831b88eb88749d8e64ba5f11e0c9dc04947ac57e483e9ced60232159ec7a00535e77b963714729fa17caa5d5ee749bc6acbfa229646b613983559d54976902
+  checksum: 10/41d58adb96c13b6c33adb30ad933de74e18e4a23eef143659442924f50d24effabe837cda1696c2a1c89a98e762de1dcd64704f69d6a1808a20c65c25bb7bd8e
   languageName: node
   linkType: hard
 
