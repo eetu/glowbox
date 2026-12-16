@@ -1,6 +1,7 @@
 # glowbox
 
-**▶ [Live demo](https://eetu.github.io/glowbox/)** — the interactive playground, in your browser.
+**▶ [Live demo](https://eetu.github.io/glowbox/)**
+
 **⚡ Try it now:** [Svelte](https://stackblitz.com/github/eetu/glowbox/tree/main/examples/starters/svelte) ·
 [React](https://stackblitz.com/github/eetu/glowbox/tree/main/examples/starters/react) ·
 [Vue](https://stackblitz.com/github/eetu/glowbox/tree/main/examples/starters/vue) — editable StackBlitz starters, no install.
