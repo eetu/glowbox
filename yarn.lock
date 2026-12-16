@@ -489,7 +489,7 @@ __metadata:
     "@glowbox/led-grid": "workspace:^"
     "@glowbox/nixie": "workspace:^"
     "@glowbox/svelte": "workspace:^"
-    "@lucide/svelte": "npm:^1.86"
+    "@lucide/svelte": "npm:^1.89"
     "@playwright/test": "npm:^1.65"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.4"
@@ -711,12 +711,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lucide/svelte@npm:^1.86":
-  version: 1.86.0
-  resolution: "@lucide/svelte@npm:1.86.0"
+"@lucide/svelte@npm:^1.89":
+  version: 1.89.0
+  resolution: "@lucide/svelte@npm:1.89.0"
   peerDependencies:
     svelte: ^5
-  checksum: 10/eb829bdafcaebc8ac238e69a772dcff54ec84789d95c57d12f601b0355cab682d248f94e7fb389f796397a812384529d8e9126cc7e1fbc57230b61de86814979
+  checksum: 10/2c02847ba61ee5bd4e9154dd78a8753d2e000f8515360249973947dfccc1368a202b3d2e543b70d205cd09989b600180e49f5079d7dc89bc0e76c63134319739
   languageName: node
   linkType: hard
 
@@ -1321,11 +1321,11 @@ __metadata:
   linkType: hard
 
 "@types/node@npm:^26":
-  version: 26.6.11
-  resolution: "@types/node@npm:26.6.11"
+  version: 26.6.12
+  resolution: "@types/node@npm:26.6.12"
   dependencies:
     undici-types: "npm:~8.9.0"
-  checksum: 10/684887f6f6d1fec32605d9707a11614ededc482b270708d7da0aad6ef2a8641d3aad52c060178450373f88d770743cd43f0d43f9d977da6813b020639e800f58
+  checksum: 10/118a36a9f5d69ca8b2d4e7ced7ea3c79d283f6be064da4775235c7bc0917cb44257be1d4e75811da494a7434e52a7c687a0c1513b01ddd4197385e2ce1f40fe2
   languageName: node
   linkType: hard
 
