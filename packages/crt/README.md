@@ -1,123 +1,118 @@
 # @glowbox/crt
 
-A **composable CRT screen** for any canvas — the glowbox family's first _effects
-layer_. The display cores render physically honest objects (a glass tube, an LED
-module); this renders **watching one through a curved phosphor screen**. It wraps any
-canvas — a glowbox display, a whole clock row, a chart, your game — and is transparent
-to interaction. Zero runtime deps.
+**▶ [Live demo](https://eetu.github.io/glowbox/)**
+
+An old television screen to put over a canvas. CSS can draw dark lines over a picture, but here the
+picture itself is bent by the curve of the glass, split a little into red, green and blue, and left
+glowing for a moment when it moves. The canvas can be a glowbox display, a chart or a game, and clicks
+still reach it. The package has no dependencies.
 
 ```sh
-yarn add @glowbox/crt
+npm install @glowbox/crt
 ```
 
 ```ts
 import { createCrtScreen } from '@glowbox/crt';
 
-// Slap it over a whole element — mounts itself, done:
-const crt = createCrtScreen(clockDiv, { persistence: 0.5 });
+// Over everything inside an element:
+const crt = createCrtScreen(document.querySelector('#clock')!, { persistence: 0.5 });
 
-// …or wrap a single canvas and place the output yourself (low-level mode):
-const crt2 = createCrtScreen(myCanvas);
-somewhere.appendChild(crt2.canvas);
+// Or over one canvas, with the result placed by you:
+const screen = createCrtScreen(document.querySelector('canvas')!);
+if (screen) document.body.append(screen.canvas);
 ```
 
-## Element mode — slap it over anything
+`createCrtScreen` returns `null` without WebGL or outside a browser. You can call it from any
+framework, so there is no separate component.
 
-Pass a container element and the screen does all the ceremony: mounts its output over
-the container (promoting it to `position: relative` only if it was static), finds every
-descendant canvas and **composites them at their layout positions each frame** (slots
-added/removed later are picked up automatically — a rebuilding `createNixieRow` just
-keeps working), hides the originals with `opacity: 0` while keeping them laid out
-(their own ResizeObservers stay alive — and they stay in the accessibility tree, see
-below), and **forwards pointer + wheel events** to the child canvas under the cursor —
-drag-orbit and zoom work straight through the tube. `dispose()` hands everything back
-exactly as found.
+## Over an element
 
-Your CSS survives around and behind the tube: **outside the curved face the output is
-transparent** (the container's background, borders, and radius show around the tube),
-and the **face floor defaults to the container's computed background colour** (override
-with `background`). The one real limit: it composites _canvases_ — non-canvas
-_children_ (text labels, styled divs between the canvases) are not captured; it's a
-compositor, not a screenshotter.
+Pass an element, and the screen covers it.
 
-## The artifacts
+- The canvases inside are hidden with `opacity: 0` and drawn on the screen where they were. Canvases
+  added or removed later are picked up.
+- The element gets `position: relative` if it had no position of its own.
+- Only canvases are drawn. Text and other elements between them end up behind the screen.
+- The canvas is transparent outside the curved glass, so the element's background and border show
+  there.
+- The glass is filled with the element's background colour, read once when the screen is created. Use
+  `background` to set another.
+- `dispose()` puts everything back as it was.
 
-All 0..1 knobs, live-updatable via `setOptions`:
+## Over one canvas
 
-| knob          | default      | what it is                                                                  |
-| ------------- | ------------ | --------------------------------------------------------------------------- |
-| `curvature`   | `0.35`       | barrel distortion of the tube face (real resampling, black beyond the face) |
-| `scanlines`   | `0.45`       | raster lines, following the content rows through the curve                  |
-| `mask`        | `0.2`        | RGB phosphor stripe mask (screen space)                                     |
-| `persistence` | `0.3`        | **phosphor decay from real frame history** — moving content ghosts          |
-| `convergence` | `0.35`       | R/G/B gun misalignment, worsening toward the edges                          |
-| `vignette`    | `0.4`        | corner darkening                                                            |
-| `flicker`     | `0.15`       | mains brightness wobble                                                     |
-| `band`        | `0.12`       | slow rolling refresh band                                                   |
-| `noise`       | `0.08`       | static                                                                      |
-| `gain`        | `1.08`       | brightness compensation (the mask/scanlines eat some light)                 |
-| `background`  | container bg | the face floor behind sparse content (any CSS colour)                       |
-| `events`      | `true`       | forward pointer/wheel to the source                                         |
-| `pixelRatio`  | `2`          | cap on devicePixelRatio                                                     |
+Pass a canvas, and place `screen.canvas` on the page yourself. Hide the original by covering it or
+with `opacity: 0`. `background` has no effect here.
 
-`prefers-reduced-motion` freezes the temporal artifacts (flicker, band, noise
-animation) and disables persistence.
+## Options
+
+| option        | default       | what it does                                               |
+| ------------- | ------------- | ---------------------------------------------------------- |
+| `curvature`   | `0.35`        | bend of the glass                                          |
+| `scanlines`   | `0.45`        | dark lines across the picture                              |
+| `mask`        | `0.2`         | fine red, green and blue stripes                           |
+| `persistence` | `0.3`         | trail behind moving things                                 |
+| `convergence` | `0.35`        | shift between the three colours, strongest at the edges    |
+| `vignette`    | `0.4`         | dark corners                                               |
+| `flicker`     | `0.15`        | unsteady brightness                                        |
+| `band`        | `0.12`        | a bright band that rolls slowly over the picture           |
+| `noise`       | `0.08`        | static                                                     |
+| `gain`        | `1.08`        | brightness, to make up for what the lines and stripes take |
+| `background`  | the element's | colour of the glass behind the picture, as any CSS colour  |
+| `events`      | `true`        | passes pointer and wheel events to the canvas underneath   |
+| `pixelRatio`  | `2`           | upper limit on `devicePixelRatio`                          |
+
+The options from `curvature` to `noise` go from 0 to 1. Under `prefers-reduced-motion` the flicker,
+band, noise and trails are off.
+
+## Methods
+
+| member              | what it does                                                |
+| ------------------- | ----------------------------------------------------------- |
+| `canvas`            | the canvas with the result                                  |
+| `setOptions(patch)` | changes any option                                          |
+| `resize()`          | fits the screen again; runs by itself when the size changes |
+| `snapshot()`        | returns a PNG data URL                                      |
+| `dispose()`         | removes the screen and frees its WebGL context              |
+
+## Pointer events
+
+With `events` on, the canvas under the pointer gets the pointer's down, move, up and cancel events
+and the wheel, so you can drag and zoom a display through the screen. Clicks and hover aren't passed
+on, so listen for `pointerdown` instead of `click`. The page doesn't scroll while the pointer is
+over the screen.
 
 ## Accessibility
 
-The effect is transparent to assistive tech the same way it is to interaction. The
-output canvas is `aria-hidden` — it is a visual duplicate — and **the source keeps
-the accessible semantics**: element mode hides the originals with **opacity, never
-`visibility` or `display`**, so a wrapped glowbox display's `role="img"` and live
-`aria-label` (the shown text) stay in the accessibility tree while the tube shows
-the pixels. In canvas mode the placement is yours — follow the same rule: occlude
-the source or set `opacity: 0`, don't `visibility`/`display`-hide it.
+Screen readers skip the screen and find the canvases under it, with their names. For that, hide an
+original only by covering it or with `opacity: 0`. `visibility: hidden` and `display: none` hide it
+from screen readers too.
 
-## Wrapping your own WebGL
+## WebGL canvases
 
-Any WebGL canvas — a game, a three.js scene — wraps like everything else:
+A WebGL canvas, such as a three.js scene, can turn out black, because the browser may clear it
+before the screen reads it. Safari does this more often than Chrome. Create the canvas with
+`preserveDrawingBuffer: true`:
 
 ```ts
-startGameLoop(); // your render loop running first
-const crt = createCrtScreen(gameCanvas); // or the container, element mode
-stage.appendChild(crt.canvas); // canvas mode: place it; element mode: automatic
+new WebGLRenderer({ preserveDrawingBuffer: true });
 ```
 
-One sneaky caveat: WebGL canvases default to `preserveDrawingBuffer: false`, so their
-buffer may be cleared after each composite — sampling from outside their render tick
-can read black (Safari is strict; Chrome forgives). In practice the CRT samples in the
-same rAF tick as your loop when it's created _after_ your loop starts, but the
-bulletproof fix is creating **your** context with `preserveDrawingBuffer: true` (for
-three.js: `new WebGLRenderer({ preserveDrawingBuffer: true })`).
-`@glowbox/led-grid` sets it out of the box since 1.4.1 — glowbox displays need no
-setup on your side.
+If you can't change that, start the canvas's own loop before you create the screen.
+`@glowbox/led-grid` has the setting on since 1.4.1.
 
-## Context budget
+Browsers limit how many WebGL contexts a page can have, and Safari allows about 8 to 16. Each screen
+uses one, and so does each `@glowbox/led-grid` display. The other glowbox displays use none.
 
-Browsers cap live WebGL contexts per page (Safari is the tight one, roughly 8–16).
-Each CRT screen is one context; each `@glowbox/led-grid` display is one more (nixie /
-seven-segment are 2D — effectively unlimited). Rules of thumb:
-
-- Keep `#displays + #screens` comfortably under ~8 for Safari headroom.
-- **Group under one element-mode screen** — a whole dashboard of canvases behind one
-  tube is a single context, never one per canvas.
-- `dispose()` frees the context slot immediately (the screen also deletes its GL
-  objects) — for long pages, dispose offscreen displays and recreate on scroll-in.
-- If the browser evicts a context anyway, the screen (and led-grid) recover on
-  restore — a blip, not a permanent black box.
+- Keep screens and LED grids together below about 8.
+- Cover a whole group of canvases with one screen instead of one screen each.
+- On a long page, call `dispose()` on what has scrolled away and create it again later.
+- If the browser takes a context away, the screen comes back when the browser restores it.
 
 ## Performance
 
-One texture upload + two fullscreen passes per frame: **≈1 ms/frame at 1080p on an
-Apple M1** (measure your own with `scripts/bench-crt.mjs` in the repo); element-mode
-compositing of a multi-canvas row is ~free. The render loop is the effect's own rAF —
-it pauses with the tab.
+A frame takes about 1 ms at 1080p on an Apple M1, and covering several canvases at once adds almost
+nothing. `scripts/bench-crt.mjs` in the repository repeats the measurement. The screen draws on every
+frame while its tab is visible, even when the picture is still.
 
----
-
-Pairs with every display core:
-**[@glowbox/led-grid](https://www.npmjs.com/package/@glowbox/led-grid)** ·
-**[@glowbox/nixie](https://www.npmjs.com/package/@glowbox/nixie)** ·
-**[@glowbox/seven-segment](https://www.npmjs.com/package/@glowbox/seven-segment)**.
-No framework wrapper needed — element mode is one call from any framework. Live demo:
-<https://eetu.github.io/glowbox/> (the CRT toggles on the LED gallery and `/seven`).
+MIT licensed.

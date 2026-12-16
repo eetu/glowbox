@@ -1,169 +1,198 @@
 # @glowbox/flip-dot
 
-An **electromechanical flip-dot board component** — a sibling rendering core to
-**[@glowbox/led-grid](https://www.npmjs.com/package/@glowbox/led-grid)**,
-**[@glowbox/nixie](https://www.npmjs.com/package/@glowbox/nixie)** and
-**[@glowbox/seven-segment](https://www.npmjs.com/package/@glowbox/seven-segment)**.
-A grid of circles is a trivial canvas exercise; this gives you the
-**electromechanics**: discs that physically rotate, frame changes that sweep the
-board as a scan wave, dithering for one-bit content, and an optional solenoid
-click. Zero runtime deps.
+**▶ [Live demo](https://eetu.github.io/glowbox/flipdot)**
+
+A flip-dot board drawn on a canvas, like the ones that showed the route on the front of a bus. A grid
+of circles is easy to draw, so this package is about how the board moves. Each disc turns over on its
+pivot, a new picture sweeps across row by row, and every flip can click. The package has no
+dependencies.
 
 ```sh
-yarn add @glowbox/flip-dot
+npm install @glowbox/flip-dot
 ```
 
 ```ts
-import { createFlipDots, ditherFrame } from '@glowbox/flip-dot';
+import { createFlipDots } from '@glowbox/flip-dot';
 
+const canvas = document.querySelector('canvas')!;
 const board = createFlipDots(canvas, { cols: 28, rows: 14, sound: true });
-board?.set(3, 5, true); // flip one dot
-board?.setFrame(ditherFrame((x, y) => luma(x, y), 28, 14)); // or a whole frame
+
+board?.setFrame((x, y) => (x + y) % 2); // a whole picture
+board?.set(3, 5, true); // or one dot
 ```
 
-Give it a canvas; it owns the 2D render, the flip animation, resize, and the
-render loop — which runs **only while dots are in flight**; a settled board costs
-nothing.
+Size the canvas with CSS, and the board redraws when that box changes. Nothing runs while the dots
+are still. `createFlipDots` returns `null` when the browser can't give a 2D canvas, which is why the
+calls use `?.`.
 
-## What a dot grid can't do
-
-- **The flip is physical.** Each dot is a painted disc rotating about its pivot
-  axis (diagonal by default, the way the real pivot pins sit) — mid-flip it
-  foreshortens to an edge-on sliver, then the other face swings in. Not a
-  cross-fade; a rotation.
-- **The scan wave.** A frame change doesn't happen at once: rows flip in a
-  driver sweep (`stagger: 'scan'`, the signature ripple of the real boards),
-  scattered (`'random'`), or all at once (`'none'`). A dot re-targeted mid-flip
-  completes its previous flip first — nothing hangs edge-on.
-- **Mechanism-honest detail.** The drive-pole notch is bitten out of the disc rim
-  at 90° to the pivot axis and mirrors between faces (the electromagnet's pole
-  pair straddles the axis — the flip hands the notch from one pole tip to the
-  other). The `'square'` shape is the octagonal bus-sign vane: **one triangular
-  flap folding across the diagonal hinge** over two painted base halves — blank
-  hides the base's pole hole, open reveals it, and mid-fold the cell shows the
-  diagonal-triangle state the photos of those boards are full of.
-- **The rattle.** `sound: true` (or a `0..1` volume) synthesizes the solenoid
-  click — tuned against a recording of a real board: a narrow metallic ring in
-  the 6.5–10.5 kHz band, a 2–4 ms strike, wide click-to-click level spread.
-  Dense sweeps collapse into a budgeted rattle instead of a buzz. Sound starts
-  on the first user gesture (autoplay policy) — and the AudioContext itself is
-  not created until the page has seen one (`navigator.userActivation`), so a
-  sound-enabled board adds zero audio footprint to a host page that runs its
-  own audio. Survives tab hide/restore; nothing to wire up.
-
-## Content is one bit — dither it
-
-`ditherFrame(src, cols, rows, opts?)` turns grayscale (a row-major `0..1` array
-or an `(x, y) => luma` function) into a binary frame ready for `setFrame`:
-`'threshold'` (default — at flip-dot resolutions a clean cut gives stable
-silhouettes), `'bayer'` (ordered halftone), or `'floyd'` (error-diffused, best
-for stills). Pure logic, runs under plain node.
+The board is also a component in [@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte),
+[@glowbox/react](https://www.npmjs.com/package/@glowbox/react) and
+[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue).
 
 ## Options
 
-| option       | default              | notes                                                         |
-| ------------ | -------------------- | ------------------------------------------------------------- |
-| `cols, rows` | `28×14`              | one classic panel; tile bigger boards freely                  |
-| `shape`      | `'disc'`             | `'disc'` \| `'square'` (octagonal vane, folding flap)         |
-| `onColor`    | fluorescent yellow   | lit face (any CSS string or `[r,g,b]` 0..1)                   |
-| `offColor`   | near-black           | dark face — kept distinct from the board on purpose           |
-| `board`      | `'#101114'`          | the panel behind the dots; `null` = bare discs                |
-| `gap`        | `0.14`               | cell fraction around each dot                                 |
-| `shaded`     | `false`              | opt-in lighting: gradients, waffle sockets, pole studs, glint |
-| `flipMs`     | `70`                 | one disc's flip (0 = instant; forced by reduced motion)       |
-| `axis`       | `135`                | pivot-axis angle°; notch/hinge/squash all follow it           |
-| `stagger`    | `'scan'`             | `'scan'` \| `'random'` \| `'none'`                            |
-| `scanMs`     | `150`                | total sweep spread                                            |
-| `sound`      | off                  | `true` (= 0.5) or `0..1` volume                               |
-| `theme`      | `'dark'`             | `'light'` / `'auto'` bundle the colour defaults (see Themes)  |
-| `pixelRatio` | `2`                  | cap on devicePixelRatio                                       |
-| `label`      | `'flip-dot display'` | `aria-label`; `''` hides from the a11y tree                   |
+| option       | default              | what it does                                                              |
+| ------------ | -------------------- | ------------------------------------------------------------------------- |
+| `cols`       | `28`                 | dots across                                                               |
+| `rows`       | `14`                 | dots down                                                                 |
+| `shape`      | `'disc'`             | or `'square'`, an octagonal vane that folds across its diagonal           |
+| `onColor`    | `'#d5e138'`          | face of a dot that is on                                                  |
+| `offColor`   | `'#17181a'`          | face of a dot that is off                                                 |
+| `board`      | `'#101114'`          | panel behind the dots; `null` for none                                    |
+| `gap`        | `0.14`               | space around each dot as a share of its cell, 0 to 0.45                   |
+| `shaded`     | `false`              | adds shadows, sockets and a glint to the flat look                        |
+| `flipMs`     | `70`                 | duration of one flip; `0` for instant                                     |
+| `axis`       | `135`                | angle of the pivot in degrees                                             |
+| `stagger`    | `'scan'`             | row by row; `'random'` scatters the flips and `'none'` runs them together |
+| `scanMs`     | `150`                | time from the first flip of a change to the last one's start              |
+| `sound`      | off                  | `true` (volume 0.5), or a volume from 0 to 1                              |
+| `theme`      | `'dark'`             | `'light'` or `'auto'` (see [Themes](#themes))                             |
+| `pixelRatio` | `2`                  | upper limit on `devicePixelRatio`                                         |
+| `label`      | `'flip-dot display'` | accessible name; `''` hides the board from screen readers                 |
 
-All options update live via `setOptions(patch)`. API: `set(x, y, on)`,
-`get(x, y)`, `setFrame(bits | fn)`, `clear()`, `fill()`, `resize()`,
-`snapshot()` (PNG data URL), `dispose()` (hands the canvas back clean). The
-default look is **flat matte** — that's how the real boards photograph;
-`shaded: true` adds the full lighting story.
+A colour is any CSS colour string or an `[r, g, b]` array of numbers from 0 to 1.
 
-## The sound engine
+Changing `cols` or `rows` clears the board, so set the picture again afterwards. When a cell is
+smaller than 4 device pixels, dots are drawn as flat squares that change without turning. Flips are
+instant under `prefers-reduced-motion`.
 
-`createMechSound({ volume })` is exported on its own: a tiny mechanical-tick
-synth over **one shared, refcounted AudioContext** (a dashboard of boards costs
-one context, not one each — the last `dispose()` closes it). A tick is a
-resonant ping + a high-passed noise strike, all knobs per tick (`freq`, `decay`,
-`noise`, `noiseHz`, `gain`, `pan`, `delay`) — the flip-dot click is one recipe
-over it, a split-flap card slap is another. Floppotron trick: fire ordinary
-clicks at a pitch's repetition rate and the mechanism sings.
+## Methods
+
+| method                    | what it does                                                                |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `set(x, y, on)`           | flips one dot                                                               |
+| `get(x, y)`               | returns what the dot is flipping to, which may be ahead of what shows       |
+| `setFrame(frame)`         | shows a picture, given as 0s and 1s row by row or as a function of `(x, y)` |
+| `clear()`                 | turns every dot off                                                         |
+| `fill()`                  | turns every dot on                                                          |
+| `dotAt(clientX, clientY)` | returns the `{ x, y }` of the dot at a point in the viewport, or `null`     |
+| `dotRect(x, y)`           | returns the dot's `{ left, top, width, height }` in the viewport, or `null` |
+| `setOptions(patch)`       | changes any option                                                          |
+| `resize()`                | fits the canvas again; runs by itself when the canvas box changes           |
+| `snapshot()`              | returns a PNG data URL                                                      |
+| `dispose()`               | stops for good; later calls do nothing                                      |
+
+Only the dots that change flip. A dot that gets a new value in the middle of a flip finishes that
+flip first.
+
+The board adds no event listeners. Listen on the canvas and ask `dotAt` which dot was hit:
+
+```ts
+canvas.addEventListener('click', (e) => {
+	const dot = board?.dotAt(e.clientX, e.clientY);
+	if (dot) board?.set(dot.x, dot.y, !board.get(dot.x, dot.y));
+});
+```
+
+A canvas can't take keyboard focus or announce a change. If tapping a dot does something that
+matters, put a real button over it, at the place `dotRect` gives.
+
+## Greyscale pictures
+
+A dot is either on or off, so a photo or a video frame has to be dithered first. `ditherFrame` takes
+brightness from 0 to 1, as an array row by row or as a function, and returns a picture for
+`setFrame`.
+
+```ts
+import { ditherFrame } from '@glowbox/flip-dot';
+
+board?.setFrame(ditherFrame((x) => x / 27, 28, 14, { mode: 'bayer' }));
+```
+
+| `mode`                  | good for                                         |
+| ----------------------- | ------------------------------------------------ |
+| `'threshold'` (default) | moving pictures, because outlines stay steady    |
+| `'bayer'`               | a regular halftone pattern                       |
+| `'floyd'`               | still pictures, because it keeps the most detail |
+
+`threshold` sets the brightness at which a dot turns on, 0.5 by default. The function runs in Node
+too.
+
+## Sound
+
+Browsers allow sound only after the visitor has clicked or typed. The board waits for that by itself,
+and doesn't create an `AudioContext` before it. When many dots flip at once, the clicks merge into a
+rattle.
+
+`createMechSound({ volume })` is the same sound generator on its own, with a default volume of 0.5.
+
+```ts
+import { createMechSound } from '@glowbox/flip-dot';
+
+const sound = createMechSound({ volume: 0.4 });
+sound.tick({ freq: 3000, pan: -0.5 });
+```
+
+| `tick` option | default    | what it does                                        |
+| ------------- | ---------- | --------------------------------------------------- |
+| `freq`        | about 2400 | pitch of the ring in Hz, slightly random by default |
+| `decay`       | `0.014`    | length of the ring in seconds                       |
+| `noise`       | `0.8`      | level of the strike's noise                         |
+| `noiseHz`     | `2800`     | removes noise below this frequency                  |
+| `noiseLpHz`   | none       | removes noise above this frequency                  |
+| `noiseDecay`  | `0.006`    | length of the noise in seconds                      |
+| `gain`        | `1`        | level of this tick                                  |
+| `pan`         | `0`        | left to right, -1 to 1                              |
+| `delay`       | `0`        | seconds to wait                                     |
+
+The generator also has `setVolume(volume)` and `dispose()`. All boards on a page share one
+`AudioContext`, which closes when the last of them is disposed of.
+
+To play a note, send ticks at its frequency, up to about 200 a second. Above 250 a second the extra
+ones are dropped.
+
+## Themes
+
+| theme     | dots on     | dots off    | board       |
+| --------- | ----------- | ----------- | ----------- |
+| `'dark'`  | `'#d5e138'` | `'#17181a'` | `'#101114'` |
+| `'light'` | `'#1b1c20'` | `'#ded9cd'` | `'#eeebe3'` |
+
+`theme: 'auto'` follows the page's `prefers-color-scheme`. A colour you set yourself stays through
+every theme change. Shadows from `shaded` are softer in the light theme.
 
 ## Performance
 
-Faces are baked sprites; dense boards (>512 dots) additionally use a
-pre-squashed atlas so a mid-flip dot is a single `drawImage`. The demo board
-(56×28) animates its worst case at **~134 fps at dpr 2 on an Apple M1**
-(`scripts/bench-flip-dot.mjs` in the repo); idle is zero by construction.
+A 56×28 board in its worst case, with every dot flipping, ran at about 134 fps at a pixel ratio of 2
+on an Apple M1. `scripts/bench-flip-dot.mjs` in the repository repeats the measurement.
 
-## Pixel dots
+## Pixel data for games
 
-For a game painting into its own low-resolution raster, the board comes as **whole-pixel
-data with its physics**. **`flipDotPixels({ cols, rows, dot, gap, shape })`** lays the dots
-out once, row-major, as parts `{ col, row, x, y, rects }`: `rects` is the face at rest (round
-from 3 px, a square at 1–2, the vane an octagon). **`flipFrames(dot, { shape, axis })`** is one
-dot through its flip in `4 · dot` steps, each `{ a, b, edge }` rects: face A, face B and the
-disc edge-on, so the faces take whatever colours the game's theme paints. The disc
-foreshortens across its axis; the vane folds its flap over the hinge, both faces showing
-mid-fold. **`flipPhases(changes, t, { cols, rows, seed, stagger, scanMs, flipMs })`** gives
-each dot's phase at `t` seconds, 0 face A … 1 face B, from the frames the board was given
-(`{ t, frame }[]`): the scan wave, each solenoid's jitter and a disc finishing its last flip
-before the next, in closed form, so the same changes, moment and seed give the same board at
-any frame rate. **`flipLandings(changes, from, to, timing)`** lists the discs that hit their
-stops in a window, which is when to tick `createMechSound`.
-
-The flip reads as a turn from 4 px. At 3 a disc twinkles through a point, and at 1–2 px a
-dot is a pixel blinking through its edge, as the canvas board goes flat below 4 device pixels
-a cell; the scan wave and the clicks are there at any size.
+For a game that draws into its own low-resolution raster, the board also comes as rectangles on
+whole pixels, with the movement worked out from the time.
 
 ```ts
 import { flipDotPixels, flipFrames, flipLandings, flipPhases } from '@glowbox/flip-dot';
 
 const timing = { cols: 28, rows: 7, seed: 1 };
-const board = flipDotPixels({ ...timing, dot: 4 });
+const layout = flipDotPixels({ ...timing, dot: 4 });
 const frames = flipFrames(4);
-const changes = [{ t: -1, frame: gate }]; // at rest; push { t, frame } to change it
+const changes = [{ t: -1, frame: picture }]; // push { t, frame } to change the picture
 
-// Each frame:
+// on every frame, with `t` in seconds
 const phases = flipPhases(changes, t, timing);
-fill(plastic, x0 - 1, y0 - 1, board.width + 2, board.height + 2);
-board.parts.forEach(({ x, y }, i) => {
+layout.parts.forEach(({ x, y }, i) => {
 	const { a, b, edge } = frames[Math.round(phases[i] * (frames.length - 1))];
-	for (const r of a) fill(faceA, x0 + x + r.x, y0 + y + r.y, r.w, r.h);
-	for (const r of b) fill(faceB, x0 + x + r.x, y0 + y + r.y, r.w, r.h);
+	for (const r of a) fill(offFace, x0 + x + r.x, y0 + y + r.y, r.w, r.h);
+	for (const r of b) fill(onFace, x0 + x + r.x, y0 + y + r.y, r.w, r.h);
 	for (const r of edge) fill(rim, x0 + x + r.x, y0 + y + r.y, r.w, r.h);
 });
 for (const { col } of flipLandings(changes, lastT, t, timing).slice(0, 3))
 	sound.tick({ freq: 8000, decay: 0.008, pan: (col / 27) * 1.4 - 0.7 });
 ```
 
-## Themes
+| export                                           | gives                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `flipDotPixels({ cols, rows, dot, gap, shape })` | the board, with a part `{ col, row, x, y, rects }` for each dot at rest, and a `gap` of 1 by default |
+| `flipFrames(dot, { shape, axis })`               | one flip in `4 * dot + 1` frames, each with rectangles for face `a`, face `b` and the disc's `edge`  |
+| `flipPhases(changes, t, timing, out?)`           | how far each dot has turned at `t`, from 0 for face `a` to 1 for face `b`                            |
+| `flipLandings(changes, from, to, timing)`        | the dots that land between two times, as `{ index, col, row, t }`                                    |
 
-`theme` bundles the colour **defaults**: `'dark'` (the default — fluorescent discs on a
-near-black panel), `'light'` (near-black discs on a bone panel), or `'auto'` to follow
-the page's `prefers-color-scheme`. A disc is painted on both faces, so either way round
-is real hardware — this is an inversion, not a filter.
+`timing` is `{ cols, rows, seed, stagger, scanMs, flipMs }`, and everything except `cols` and `rows`
+is optional. Before the first change every dot shows face `a`. The same changes, time and seed always
+give the same board, at any frame rate.
 
-Any colour you set yourself stays yours through every later theme change.
+A flip looks like a turn from 4 px a dot. At 3 px the disc only twinkles, and at 1 or 2 px it is a
+pixel that blinks. Discs are round from 3 px.
 
-The theme also sets how hard `shaded` bites — a shadow's strength belongs to the room,
-not to the module. The light board keeps the same geometry (socket wells, waffle facets,
-disc rim fall-off, axle dimples) at a fraction of the density in a warm grey; the lit
-facets get more white to read on pale plastic, and the edge-on flap sliver is lit metal
-against a dark board, its own shade against a pale one.
-
----
-
-Framework wrappers ship `<FlipDots>` alongside the other cores:
-**[@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte)** ·
-**[@glowbox/react](https://www.npmjs.com/package/@glowbox/react)** ·
-**[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue)**. Pairs with
-**[@glowbox/crt](https://www.npmjs.com/package/@glowbox/crt)**. Live demo:
-<https://eetu.github.io/glowbox/flipdot> — turn the sound on. Especially on the
-GIF show.
+MIT licensed.

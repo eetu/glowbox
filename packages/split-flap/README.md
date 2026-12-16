@@ -1,204 +1,199 @@
 # @glowbox/split-flap
 
-An **electromechanical split-flap (Solari) display component** — a sibling
-rendering core to
-**[@glowbox/led-grid](https://www.npmjs.com/package/@glowbox/led-grid)**,
-**[@glowbox/nixie](https://www.npmjs.com/package/@glowbox/nixie)**,
-**[@glowbox/seven-segment](https://www.npmjs.com/package/@glowbox/seven-segment)**
-and **[@glowbox/flip-dot](https://www.npmjs.com/package/@glowbox/flip-dot)**.
-Text on cards is a trivial CSS exercise; this gives you the **mechanism**: a
-drum of flap cards per module, gravity releases with true perspective,
-forward-only wrap-through cascades, chroma drums for rough images, and an
-optional card-slap. Zero runtime deps.
+**▶ [Live demo](https://eetu.github.io/glowbox/splitflap)**
+
+A split-flap board drawn on a canvas, like a departure board at an old railway station. CSS can fade
+one letter into another, but a real module only turns forward, so going from B to A means passing
+every other letter on the way. The cards here fall the same way, with perspective and, if you like,
+a clatter. The package has no dependencies.
 
 ```sh
-yarn add @glowbox/split-flap
+npm install @glowbox/split-flap
 ```
 
 ```ts
 import { createSplitFlap } from '@glowbox/split-flap';
 
+const canvas = document.querySelector('canvas')!;
 const board = createSplitFlap(canvas, { cols: 12, rows: 1, sound: true });
 board?.setText('DEPARTURES');
 ```
 
-Give it a canvas; it owns the 2D render, the flip animation, resize, and the
-render loop — which runs **only while cards are in flight**; a resting board
-costs nothing.
+Size the canvas with CSS, and the board redraws when that box changes. Nothing runs while the cards
+are still. `createSplitFlap` returns `null` when the browser can't give a 2D canvas, which is why the
+call uses `?.`.
 
-## What a text cross-fade can't do
+The board is also a component in [@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte),
+[@glowbox/react](https://www.npmjs.com/package/@glowbox/react) and
+[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue).
 
-- **Every character is two half-cards.** Each module is a drum of flaps hinged
-  at the split line; a card carries the top half of one character on its front
-  and the bottom half of the _next_ on its back. A flip is a **release, not a
-  tween**: the catch lets go, the card falls under gravity (slow off the catch,
-  accelerating, hard stop on the stack — with a settle bounce on the last flap
-  of a run), and the next character's top half is already standing behind it.
-- **The drum is a ratchet.** It only rotates forward: reaching an _earlier_
-  character wraps through the whole flap sequence — the cascading rattle that
-  IS the departure board. `charset` order is drum order.
-- **True perspective.** The falling card renders as projected strips: its free
-  edge swings toward the viewer and magnifies past the window near edge-on —
-  the physical tell a flat scale-y squash can't fake.
-- **The clack.** `sound: true` (or a `0..1` volume) synthesizes the card
-  landing — the flip-dot's measured solenoid click stretched to the flap's
-  longer throw, so the mechanical cores speak with one family voice. Cascades
-  collapse into a budgeted clatter instead of a buzz. Sound starts on the
-  first user gesture (autoplay policy) and the AudioContext is not created
-  until the page has seen one; survives tab hide/restore.
+## Options
+
+| option       | default                | what it does                                                                          |
+| ------------ | ---------------------- | ------------------------------------------------------------------------------------- |
+| `cols`       | `12`                   | modules across                                                                        |
+| `rows`       | `1`                    | modules down                                                                          |
+| `charset`    | `DRUM_NORDIC`          | the characters on each drum, in the order they turn (see [Drums](#drums))             |
+| `drums`      | none                   | areas of the board with another drum                                                  |
+| `palette`    | none                   | flaps with a colour or a print of their own (see [Coloured flaps](#coloured-flaps))   |
+| `card`       | `'#1b1c1f'`            | colour of the cards                                                                   |
+| `ink`        | `'#f4f4ef'`            | colour of the characters                                                              |
+| `board`      | `'#0c0c0f'`            | frame around the modules; `null` for none                                             |
+| `gap`        | `0.08`                 | space around each module as a share of its cell, 0 to 0.4                             |
+| `font`       | Helvetica stack        | CSS font family of the characters                                                     |
+| `shaded`     | `false`                | adds shadows, hinge clips and the pile of fallen cards to the flat look               |
+| `flipMs`     | `90`                   | duration of one card's fall; `0` for instant                                          |
+| `sound`      | off                    | `true` (volume 0.5), or a volume from 0 to 1                                          |
+| `theme`      | `'dark'`               | `'light'` or `'auto'` (see [Themes](#themes))                                         |
+| `pixelRatio` | `2`                    | upper limit on `devicePixelRatio`                                                     |
+| `label`      | `'split-flap display'` | accessible name, followed by the shown text; `''` hides the board from screen readers |
+
+A colour is any CSS colour string or an `[r, g, b]` array of numbers from 0 to 1.
+
+Changing `cols` or `rows` blanks the board, so set the text again afterwards. Changing `charset`,
+`drums` or `palette` keeps the text. When a module is less than 10 device pixels tall, its
+characters change without a falling card. Changes are instant under `prefers-reduced-motion`.
+
+## Methods
+
+| method                     | what it does                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `setText(text)`            | fills the board from a string, with `\n` between rows, or from one string per row   |
+| `setLine(row, text)`       | fills one row                                                                       |
+| `setChar(x, y, char)`      | sets one module                                                                     |
+| `getChar(x, y)`            | returns the character the module is turning to, which may be ahead of what shows    |
+| `getText()`                | returns the same for the whole board, as one string per row without trailing blanks |
+| `clear()`                  | turns every module to blank                                                         |
+| `cellAt(clientX, clientY)` | returns the `{ x, y }` of the module at a point in the viewport, or `null`          |
+| `cellRect(x, y)`           | returns the card's `{ left, top, width, height }` in the viewport, or `null`        |
+| `setOptions(patch)`        | changes any option                                                                  |
+| `resize()`                 | fits the canvas again; runs by itself when the canvas box changes                   |
+| `snapshot()`               | returns a PNG data URL                                                              |
+| `dispose()`                | stops for good; later calls do nothing                                              |
 
 ## Drums
 
-The drum is a string — index order is flip order, one **grapheme** per flap
-(katakana with a combining dakuten, or an emoji, is one card). Presets:
-`DRUM_NORDIC` (default: A–Z ÅÄÖ, digits, `:./-?!()@,'&+`), `DRUM_ALNUM` (the classic
-40-flap complement), `DRUM_DIGITS` (the dedicated time/track module — short
-drum, snappy rollovers). Characters not on the drum display as blank; input is
-NFC-normalised and uppercased as a fallback.
+A drum is a string with one flap for each character, blank included. The order matters, because a
+module turns forward through every flap between the old character and the new one.
 
-**Drum zones** put different drums at different locations — the way the real
-boards were built, letter modules only where letters can appear:
+| drum          | flaps | characters                               |
+| ------------- | ----- | ---------------------------------------- |
+| `DRUM_NORDIC` | 53    | blank, A–Z, ÅÄÖ, 0–9 and `:./-?!()@,'&+` |
+| `DRUM_ALNUM`  | 40    | blank, A–Z, 0–9 and `:.-`                |
+| `DRUM_DIGITS` | 14    | blank, 0–9 and `:.-`                     |
+
+A character that isn't on the drum is tried in upper case, and shows as blank if that isn't there
+either. An emoji or a letter with a combining mark takes one flap.
+
+A digit on the full drum spins through the whole alphabet each time it goes from 9 to 0. Give fields
+such as a clock a shorter drum with `drums`:
 
 ```ts
-const board = createSplitFlap(canvas, {
+import { createSplitFlap, DRUM_DIGITS } from '@glowbox/split-flap';
+
+createSplitFlap(canvas, {
 	cols: 20,
 	rows: 8,
-	charset: DRUM_NORDIC, // the board drum: destinations
 	drums: [
-		{ x: 0, y: 0, cols: 5, rows: 8, charset: DRUM_DIGITS }, // the time field
-		{ x: 18, y: 0, cols: 2, rows: 8, charset: ' 0123456789' } // the track field
+		{ x: 0, y: 0, cols: 5, rows: 8, charset: DRUM_DIGITS }, // the time
+		{ x: 18, y: 0, cols: 2, rows: 8, charset: ' 0123456789' } // the track
 	]
 });
 ```
 
-A zone is a rectangle of modules (`cols`/`rows` default 1×1) carrying its own
-flap sequence; later zones win overlaps, and a zone re-clips if the board is
-re-tiled. The short field drum is the point: a minute rollover on `DRUM_DIGITS`
-wraps in a couple of flips — on the full board drum it would cascade through
-the whole alphabet first.
+`x` and `y` are counted in modules, and an area is 1 × 1 unless you give `cols` and `rows`. Where two
+areas overlap, the later one is used. `drums: []` removes them all.
 
-## Chroma drums — rough images
+`flapsOf(charset)`, `flapIndex(flaps, char)`, `stepsBetween(from, to, count)` and
+`padCells(line, cols)` are the helpers the board uses to split a drum, look up a flap, count the
+steps between two flaps and pad a line.
 
-Real installations card their drums with solid colours and use a wall of
-modules as a low-res screen. `palette` maps a flap's grapheme to paint:
+## Coloured flaps
+
+`palette` gives single flaps another face. The key is the flap's character, and the value is either a
+colour for the whole card or a print of `{ glyph, ink, paint }`:
+
+```ts
+createSplitFlap(canvas, {
+	charset: ' 0123456789xd',
+	palette: {
+		x: { glyph: 'X', ink: 'red' }, // a cancelled platform
+		d: { glyph: 'DELAYED', ink: 'black', paint: 'gold' } // a whole word on one card
+	}
+});
+```
+
+Adding a second alphabet in another colour doubles the drum and makes every change slower, so add
+only the flaps you need.
+
+With enough coloured flaps, a wall of modules can show a rough picture. `chromaDrum` makes such a
+drum and `paletteFrame` fits a picture to it:
 
 ```ts
 import { chromaDrum, createSplitFlap, paletteFrame } from '@glowbox/split-flap';
 
-const { charset, palette } = chromaDrum(); // grey ramp + 12 hues × 3 shades, serpentine
+const { charset, palette } = chromaDrum();
 const wall = createSplitFlap(canvas, { cols: 40, rows: 20, charset, palette });
-wall?.setText(paletteFrame(rgbPixels, 40, 20, palette)); // nearest-colour mapping
+wall?.setText(paletteFrame(rgb, 40, 20, palette)); // rgb: r, g, b from 0 to 1, row by row
 ```
 
-`chromaDrum({ hues, shades, grays })` scales from a monochrome drum
-(`hues: 0`) to near-continuous colour; neighbouring colours are neighbouring
-flaps, so gradients cost flips, not wraps. `paletteFrame` (pure, node-safe)
-maps row-major RGB onto the drum, with optional Floyd–Steinberg dithering.
+- `chromaDrum({ hues, shades, grays })` has 43 flaps by default, from 12 hues in 3 shades, 6 greys
+  and a blank. `hues: 0` gives greys only. Similar colours sit next to each other, so a gradient
+  takes few flips.
+- `paletteFrame(rgb, cols, rows, palette, { dither: 'floyd' })` spreads the colour error over the
+  neighbouring modules. Without `dither` each pixel gets the nearest colour. The function runs in
+  Node too.
 
-A palette entry can also be a **face spec** — `{ glyph, ink, paint }` — so one
-drum can carry a dedicated re-inked flap (`x: { glyph: 'X', ink: 'red' }` for a
-cancelled platform, or a whole word like `'DELAYED'` on a single card, the way
-the real remark flaps were printed). A duplicated full alphabet in a second
-colour is deliberately NOT the pattern: it doubles the drum and slows every
-flip on the board.
+## Clicks and accessibility
 
-## Options
-
-| option       | default                | notes                                                        |
-| ------------ | ---------------------- | ------------------------------------------------------------ |
-| `cols, rows` | `12×1`                 | one destination line; tile bigger boards freely              |
-| `charset`    | `DRUM_NORDIC`          | the drum — flap sequence in rotation order                   |
-| `drums`      | —                      | drum zones: rectangles of modules with their own drum        |
-| `palette`    | —                      | per-flap faces: paint (chroma) or `{ glyph, ink, paint }`    |
-| `card`       | near-black             | flap plastic (any CSS string or `[r,g,b]` 0..1)              |
-| `ink`        | warm white             | the printed characters                                       |
-| `board`      | `'#0c0c0f'`            | the frame behind/between modules; `null` = transparent       |
-| `gap`        | `0.08`                 | cell fraction around each module                             |
-| `font`       | Helvetica stack        | the letterform                                               |
-| `shaded`     | `false`                | opt-in lighting: wells, hinge clips, the fallen pile, glint  |
-| `flipMs`     | `90`                   | one flap's fall (0 = instant; forced by reduced motion)      |
-| `sound`      | off                    | `true` (= 0.5) or `0..1` volume                              |
-| `theme`      | `'dark'`               | `'light'` / `'auto'` bundle the colour defaults (see Themes) |
-| `pixelRatio` | `2`                    | cap on devicePixelRatio                                      |
-| `label`      | `'split-flap display'` | `aria-label`; the shown text is appended; `''` hides         |
-
-All options update live via `setOptions(patch)` — swapping
-`charset`/`drums`/`palette` re-cards the modules in place. API: `setText(string | string[])`,
-`setLine(row, text)`, `setChar(x, y, ch)`, `getChar`, `getText()`, `clear()`,
-`cellAt(clientX, clientY)` (viewport point → module), `cellRect(x, y)` (module →
-viewport rectangle of its card window), `resize()`, `snapshot()` (PNG data URL),
-`dispose()` (hands the canvas back clean). The default look is **flat matte** — that's how the boards photograph;
-`shaded: true` adds the full mechanical anatomy, matched against module
-close-ups.
-
-## Clickable modules
-
-The board attaches no pointer handlers — it's a display — but it owns the
-layout maths, so it answers the two geometry questions interaction needs:
-`cellAt` maps a pointer event to a module, `cellRect` maps a module back to its
-on-screen card window (for overlays and tooltips):
+The board adds no event listeners. Listen on the canvas and ask `cellAt` which module was hit:
 
 ```ts
+const board = createSplitFlap(canvas, { cols: 1, rows: 12, charset: ' ░█' });
+
 canvas.addEventListener('click', (e) => {
-	const cell = board.cellAt(e.clientX, e.clientY);
-	if (cell) board.setChar(cell.x, cell.y, '█'); // yours from here
+	const cell = board?.cellAt(e.clientX, e.clientY);
+	if (cell) board?.setChar(cell.x, cell.y, '█');
 });
 ```
 
-Pair this with a tiny zone drum (`' ░█'`) and a column of modules becomes a
-working scrollbar or selector — the thumb lands in a flip or two, because the
-whole drum is three flaps.
+A column of modules with a three-flap drum like this one works as a scrollbar or a selector, because
+any change takes a flip or two.
 
-Accessibility follows the same split. The board exposes itself as an **image**
-(`role="img"`, with the shown text in the label — zone drums included, since
-the label reads what the modules read), never as a widget: a canvas can't be
-focused, arrow-keyed or announced. If you make modules interactive, the
-semantics are yours — layer a real control over or beside the canvas (an
-`<input type="range">` for the scrollbar column, a `<button>` for a tally
-counter; `cellRect` gives you the exact place to put it) and pass `label: ''`
-to hide the canvas when the control carries the same information.
+Screen readers see the board as an image named by `label` and the shown text. A canvas can't take
+keyboard focus or announce a change, so if clicking a module does something that matters, put a real
+control such as an `<input type="range">` or a `<button>` over it, at the place `cellRect` gives. Pass
+`label: ''` when that control already says the same thing.
 
-## The sound engine
+## Sound
 
-`createMechSound({ volume })` is exported on its own: a tiny mechanical-tick
-synth over **one shared, refcounted AudioContext**. A tick is a resonant ping +
-a band-shaped noise burst, all knobs per tick (`freq`, `decay`, `noise`,
-`noiseHz`, `noiseLpHz`, `noiseDecay`, `gain`, `pan`, `delay`). The board's own
-slap is the flip-dot's measured solenoid recipe stretched ~2× — one mechanism
-family, one voice, two throw lengths.
+Every card makes a soft slap when it lands. Browsers allow sound only after the visitor has clicked
+or typed. The board waits for that by itself, and doesn't create an `AudioContext` before it.
+
+The sound generator is also exported as `createMechSound`. Its options are listed in the
+[@glowbox/flip-dot README](https://github.com/eetu/glowbox/tree/main/packages/flip-dot#sound).
+
+## Themes
+
+| theme     | `card`      | `ink`       | `board`     |
+| --------- | ----------- | ----------- | ----------- |
+| `'dark'`  | `'#1b1c1f'` | `'#f4f4ef'` | `'#0c0c0f'` |
+| `'light'` | `'#f1efe8'` | `'#1b1c1f'` | `'#d6d2c8'` |
+
+`theme: 'auto'` follows the page's `prefers-color-scheme`. A colour you set yourself stays through
+every theme change, so `{ theme: 'light', ink: '#c0392b' }` is a pale board with red print in both.
+Shadows from `shaded` are softer in the light theme.
 
 ## Performance
 
-Card faces are baked half-sprites per character (lazily — a clock never pays
-for the drum's unused letters); resting modules are two `drawImage` calls, and
-the render loop stops when the last card lands. A 40×20 chroma wall (800
-modules) cascades smoothly at dpr 2; the practical ceiling is a couple of
-thousand modules.
+A 40×20 picture wall (800 modules) changes smoothly at a pixel ratio of 2, and the practical limit is
+a couple of thousand modules. `scripts/bench-split-flap.mjs` in the repository measures it on your
+machine.
 
-## Pixel flaps
+## Pixel data for games
 
-For a game painting the board into its own low-resolution raster, the board comes as
-**data on whole pixels**. Built once: **`flapPixels({ cols, rows, card: [w, h], gap })`**
-lays out each card's top flap, hinge row and bottom flap as parts `{ col, row, half,
-rects }`, with `cards` the modules' rects in row-major order; **`flapGlyph(char, card)`**
-prints a character in the 5×7 face across a card, the hinge cutting it four rows over
-three, as `top` and `bottom` rects and each row's runs. A 7×11 card carries it with a pixel
-to spare; from 5×9 it fits, and from 12×19 it doubles. Keep the height odd: an even one
-takes a two-row hinge, which reads as two letters stacked. The face covers ASCII and the
-Western European / Nordic set, so every flap on the shipped drums prints; `glyphs` takes
-5×7 art of your own. The print is a bitmap at whole-pixel scales, so a stroke breaks only
-where the seam crosses it.
-
-Each frame, **`flapState(from, to, ms, { charset, drums, seed, flipMs })`** gives every
-module `ms` after the board was told to change, as `{ idx, char, next, fall }`, in closed
-form: drums turn forward only, and each module's strobe delay and pace hash from `seed`, so
-a world that rewinds sees the same board. **`flapRows(fall, card)`** says which row each row
-of the card shows: `& FLAP_ROW` is the source row, `FLAP_NEXT` marks the next character's,
-`FLAP_FLIGHT` the falling card's. Shade the falling rows, the front lit and the back dim by
-`sin(flapAngle(fall))`: with five rows to a flap, that shading is what makes the fold read
-as a card. **`flapLandings(from, to, ms0, ms1, options)`** lists the cards that landed in a
-frame's window, for the slap. The shape (`PixelLayout` of `PixelPart`s, each the
-`PixelRect`s it covers) is the one every glowbox core shares for pixel data.
+For a game that draws into its own low-resolution raster, the board also comes as rectangles on
+whole pixels, with the movement worked out from the time.
 
 ```ts
 import {
@@ -219,6 +214,7 @@ const board = flapPixels({ cols: 14, rows: 2, card });
 const print = new Map(flapsOf(DRUM_ALNUM).map((ch) => [ch, flapGlyph(ch, card)]));
 const map = new Int16Array(card[1]);
 
+// on every frame, with `ms` since the text changed from `was` to `now`
 for (const { half, rects } of board.parts)
 	for (const r of rects) fill(half === 'hinge' ? split : paper, r.x, r.y, r.w, r.h);
 flapState(was, now, ms, { charset: DRUM_ALNUM, seed: 7 }).forEach(({ char, next, fall }, i) => {
@@ -232,28 +228,34 @@ flapState(was, now, ms, { charset: DRUM_ALNUM, seed: 7 }).forEach(({ char, next,
 });
 ```
 
-## Themes
+| export                                      | gives                                                                                                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flapPixels({ cols, rows, card, gap })`     | the board, with parts `{ col, row, half, rects }` where `half` is `'top'`, `'hinge'` or `'bottom'`, and `cards` with one rectangle per module |
+| `flapGlyph(char, card, { glyphs, scale })`  | a character printed on a card, as `top` and `bottom` rectangles and as `rows`                                                                 |
+| `flapState(from, to, ms, options)`          | every module at a moment, as `{ idx, char, next, fall }`                                                                                      |
+| `flapRows(fall, card, out?)`                | which row of the print each row of the card shows while it falls                                                                              |
+| `flapAngle(fall)`                           | how far the falling card has turned, in radians                                                                                               |
+| `flapLandings(from, to, ms0, ms1, options)` | the cards that land between two times, as `{ col, row, at }`, to time the sound                                                               |
 
-`theme` is a bundle of colour **defaults**, not a render path: `'dark'` (the default —
-near-black cards printed warm white, in a near-black frame), `'light'` (a bone-white
-strip printed near-black, in a pale frame — the paint job the pale Solari boards wore),
-or `'auto'` to follow the page's `prefers-color-scheme` and repaint when it flips.
+The card and its print:
 
-A colour you set is yours for good — `{ theme: 'light', ink: '#c0392b' }` is a pale board
-with red print, and stays one when the page flips to dark.
+- `card` is `[width, height]` in pixels, and `gap` is 1 or `[across, down]`.
+- Characters come from a 5×7 font that covers ASCII and the Western European and Nordic letters. A
+  character it lacks prints as a hollow box. `glyphs` adds characters of your own as 5×7 art.
+- The print fits from a 5×9 card, has a pixel to spare on 7×11 and doubles in size from 12×19.
+- Keep the height odd. An even height makes the hinge two rows tall, and the character then reads as
+  two letters on top of each other.
 
-The theme also sets how hard `shaded` bites, because a shadow's strength belongs to the
-room and not to the module: the light board keeps the same geometry — wells, seam
-shadow, fallen pile, clips, card gradient — at a fraction of the density and in a warm
-grey rather than black. Dark-theme shadows over cream would read as ink-lined tiles and
-a metallic wash down every flap; a bright room fills those recesses with bounce light.
+The movement:
 
----
+- `fall` runs from 0 to 1 while a card falls, and is -1 at rest.
+- In the numbers from `flapRows`, `& FLAP_ROW` is the row of the print, `FLAP_NEXT` marks a row of
+  the next character and `FLAP_FLIGHT` a row of the falling card. Shade the falling rows by
+  `sin(flapAngle(fall))` as above, because at this size the shading is what makes the fold look like
+  a card.
+- `options` are `cols`, `rows`, `charset`, `drums`, `seed` (0) and `flipMs` (90). The same text, time
+  and seed always give the same board.
+- `from` is a board at rest. To change the text in the middle of a run, pass what the modules show at
+  that moment.
 
-Framework wrappers ship `<SplitFlap>` alongside the other cores:
-**[@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte)** ·
-**[@glowbox/react](https://www.npmjs.com/package/@glowbox/react)** ·
-**[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue)**. Pairs with
-**[@glowbox/crt](https://www.npmjs.com/package/@glowbox/crt)**. Live demo:
-<https://eetu.github.io/glowbox/splitflap> — turn the sound on, and give the
-Chroma show a minute.
+MIT licensed.
