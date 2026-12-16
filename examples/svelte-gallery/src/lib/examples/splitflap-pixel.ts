@@ -30,7 +30,7 @@ import {
 	type SplitFlapOptions
 } from '@glowbox/split-flap';
 
-import { mixHex, type PixelFill } from '$lib/components/PixelStage.svelte';
+import { mixHex, type PixelFill } from '#lib/components/PixelStage.svelte';
 
 /** Where the board is on screen, for `cellAt` and `cellRect`. */
 export interface PixelFlapView {

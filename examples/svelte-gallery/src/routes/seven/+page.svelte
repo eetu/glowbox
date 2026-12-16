@@ -16,21 +16,21 @@
 	import X from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 
-	import BombRig from '$lib/components/BombRig.svelte';
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import PixelStage, { mixHex, type PixelPaint } from '$lib/components/PixelStage.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
+	import BombRig from '#lib/components/BombRig.svelte';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import PixelStage, { mixHex, type PixelPaint } from '#lib/components/PixelStage.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
 	import {
 		type BombCut,
 		type BombRig as BombRigHandle,
 		type BombSnapshot,
 		createBombRig
-	} from '$lib/examples/seven';
-	import { theme } from '$lib/theme.svelte';
+	} from '#lib/examples/seven.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	type Show = 'clock' | 'bomb';
 	let show = $state<Show>('clock');

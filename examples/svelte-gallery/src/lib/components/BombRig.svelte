@@ -14,7 +14,7 @@
 		type BombLead,
 		type BombState,
 		type BombWire
-	} from '$lib/examples/seven';
+	} from '#lib/examples/seven.ts';
 
 	let {
 		state,

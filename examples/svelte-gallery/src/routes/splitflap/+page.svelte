@@ -9,21 +9,21 @@
 	import X from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import PixelStage, { type PixelPaint } from '$lib/components/PixelStage.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
-	import { type ChromaKind, FLAP_SHOWS, type FlapShow } from '$lib/examples/splitflap';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import PixelStage, { type PixelPaint } from '#lib/components/PixelStage.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
+	import { type ChromaKind, FLAP_SHOWS, type FlapShow } from '#lib/examples/splitflap.ts';
 	import {
 		createPixelFlap,
 		paintFlaps,
 		type PixelFlapBoard,
 		type PixelFlapView
-	} from '$lib/examples/splitflap-pixel';
-	import { theme } from '$lib/theme.svelte';
+	} from '#lib/examples/splitflap-pixel.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	let show = $state<FlapShow>('departures');
 	let chromaKind = $state<ChromaKind>('rich');

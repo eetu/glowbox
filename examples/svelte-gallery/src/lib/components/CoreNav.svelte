@@ -44,8 +44,10 @@
 				class="core"
 				class:active={t.id === core}
 				aria-current={t.id === core ? 'page' : undefined}
-				href={resolve(t.path)}>{t.label}</a
+				href={resolve(t.path)}
 			>
+				{t.label}
+			</a>
 		{/each}
 	</nav>
 	<a
