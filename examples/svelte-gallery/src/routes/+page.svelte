@@ -23,24 +23,24 @@
 	import ZoomIn from '@lucide/svelte/icons/zoom-in';
 	import { untrack } from 'svelte';
 
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
-	import { makeAttractor } from '$lib/examples/attractor';
-	import { makeGifDraw } from '$lib/examples/gif';
-	import { makeXwing } from '$lib/examples/model';
-	import { makeMusicViz } from '$lib/examples/music';
-	import { makePacman } from '$lib/examples/pacman';
-	import { makeRain } from '$lib/examples/rain';
-	import { makeScroller } from '$lib/examples/scroller';
-	import { makeSphere, SPHERE_SHOWS, type SphereShow } from '$lib/examples/sphere';
-	import { makeTorusDraw } from '$lib/examples/torus';
-	import { makeWave } from '$lib/examples/wave';
-	import { makeWormhole } from '$lib/examples/wormhole';
-	import { theme } from '$lib/theme.svelte';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
+	import { makeAttractor } from '#lib/examples/attractor.ts';
+	import { makeGifDraw } from '#lib/examples/gif.ts';
+	import { makeXwing } from '#lib/examples/model.ts';
+	import { makeMusicViz } from '#lib/examples/music.ts';
+	import { makePacman } from '#lib/examples/pacman.ts';
+	import { makeRain } from '#lib/examples/rain.ts';
+	import { makeScroller } from '#lib/examples/scroller.ts';
+	import { makeSphere, SPHERE_SHOWS, type SphereShow } from '#lib/examples/sphere.ts';
+	import { makeTorusDraw } from '#lib/examples/torus.ts';
+	import { makeWave } from '#lib/examples/wave.ts';
+	import { makeWormhole } from '#lib/examples/wormhole.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	type Size = [number, number, number];
 	// Optional per-example camera framing (e.g. the Wormhole flies POV down the tube).

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import '$lib/styles/halo.css';
+	import '#lib/styles/halo.css';
 
-	import { theme } from '$lib/theme.svelte';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	let { children } = $props();
 
 	// The chosen theme is always forced via `data-theme` on <html> — the gallery opens
-	// dark by choice, not by asking the OS (see $lib/theme.svelte).
+	// dark by choice, not by asking the OS (see #lib/theme.svelte.ts).
 	$effect(() => {
 		document.documentElement.dataset.theme = theme.mode;
 	});

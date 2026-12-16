@@ -17,14 +17,14 @@
 	import X from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import NixieScene3D from '$lib/components/NixieScene3D.svelte';
-	import PixelStage, { mixHex, type PixelPaint } from '$lib/components/PixelStage.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
-	import { theme } from '$lib/theme.svelte';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import NixieScene3D from '#lib/components/NixieScene3D.svelte';
+	import PixelStage, { mixHex, type PixelPaint } from '#lib/components/PixelStage.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	let style = $state<NixieStyle>('classic');
 	let color = $state('#ff6a12'); // glow / lit-numeral colour
@@ -185,13 +185,13 @@
 				]}
 			/>
 		</div>
-		<span class="hint"
-			>{render === 'pixel'
+		<span class="hint">
+			{render === 'pixel'
 				? 'nixiePixelText · mode, style: canvas only'
 				: mode === '3d'
 					? 'bent-wire cathodes in refractive glass · drag to orbit'
-					: 'one createNixieRow call · one tube per char'}</span
-		>
+					: 'one createNixieRow call · one tube per char'}
+		</span>
 		<ThemeToggle />
 		<button
 			class="panel-toggle"

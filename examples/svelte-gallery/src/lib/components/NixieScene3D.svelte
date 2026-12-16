@@ -4,7 +4,11 @@
 	// created in onMount; props drive it live via setDigits / setOptions.
 	import { onMount } from 'svelte';
 
-	import { createNixieScene, type NixieScene, type NixieSceneOptions } from '$lib/three/nixieScene';
+	import {
+		createNixieScene,
+		type NixieScene,
+		type NixieSceneOptions
+	} from '#lib/three/nixieScene.ts';
 
 	let {
 		digits,

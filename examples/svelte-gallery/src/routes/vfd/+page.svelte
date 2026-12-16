@@ -29,12 +29,12 @@
 	import Zap from '@lucide/svelte/icons/zap';
 	import { untrack } from 'svelte';
 
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import PixelStage, { mixHex, type PixelPaint } from '$lib/components/PixelStage.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import PixelStage, { mixHex, type PixelPaint } from '#lib/components/PixelStage.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
 	import {
 		ANALYSER_FRAME,
 		analyserLayout,
@@ -48,8 +48,8 @@
 		stereoLayout,
 		stereoPixelLayout,
 		type StereoSource
-	} from '$lib/examples/vfd';
-	import { theme } from '$lib/theme.svelte';
+	} from '#lib/examples/vfd.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	let source = $state<StereoSource>('auto');
 	// Canvas is the component; pixel is the same two pieces of glass as data
@@ -614,14 +614,15 @@
 			<button
 				class="wide"
 				onclick={() => (render === 'pixel' ? runPixelSelfTest() : panel?.selfTest())}
-				>run self-test</button
 			>
+				run self-test
+			</button>
 		</section>
 
 		<section>
 			<h2>the character field</h2>
-			<label class="field"
-				>repertoire
+			<label class="field">
+				repertoire
 				<Segmented
 					bind:value={mainGlyphs}
 					ariaLabel="main field repertoire"
@@ -650,8 +651,8 @@
 
 		<section>
 			<h2>the glass</h2>
-			<label class="field"
-				>phosphor
+			<label class="field">
+				phosphor
 				<Segmented
 					bind:value={phosphor}
 					ariaLabel="phosphor"
@@ -663,8 +664,8 @@
 					]}
 				/>
 			</label>
-			<label class="field"
-				>filter
+			<label class="field">
+				filter
 				<Segmented
 					bind:value={filter}
 					ariaLabel="filter glass"

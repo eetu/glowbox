@@ -22,15 +22,15 @@
 	import X from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 
-	import CoreNav from '$lib/components/CoreNav.svelte';
-	import PixelStage, { mixHex, type PixelPaint } from '$lib/components/PixelStage.svelte';
-	import Segmented from '$lib/components/Segmented.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import Slider from '$lib/components/Slider.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import ToggleChip from '$lib/components/ToggleChip.svelte';
-	import { NEON_SHOWS, type NeonShow, type NeonShowTarget } from '$lib/examples/neon';
-	import { theme } from '$lib/theme.svelte';
+	import CoreNav from '#lib/components/CoreNav.svelte';
+	import PixelStage, { mixHex, type PixelPaint } from '#lib/components/PixelStage.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Slider from '#lib/components/Slider.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ToggleChip from '#lib/components/ToggleChip.svelte';
+	import { NEON_SHOWS, type NeonShow, type NeonShowTarget } from '#lib/examples/neon.ts';
+	import { theme } from '#lib/theme.svelte.ts';
 
 	let show = $state<NeonShow>('cocktails');
 	// Canvas is the component; pixel is the same sign as data (`neonPixels`), painted the way

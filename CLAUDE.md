@@ -96,7 +96,7 @@ Root is the workspace: shared `tsconfig.base.json`, `.prettierrc`, vendored yarn
   api-extractor): the sources' extensionless relative imports would otherwise land in the
   declarations, which `node16`/`nodenext` consumers can't resolve. A new package sets it too.
 - **Monorepo dev loop.** Demo + wrapper tests resolve `@glowbox/*` to package **source**
-  (SvelteKit `kit.alias`; Vite aliases in tests), so dev/typecheck/test need no prior
+  (Vite aliases, plus tsconfig `paths` in the demo), so dev/typecheck/test need no prior
   build. The `workspace:^` deps are for install-linking + publish version rewrite.
 - **halo-design tokens** in `examples/svelte-gallery/src/lib/styles/halo.css`.
 

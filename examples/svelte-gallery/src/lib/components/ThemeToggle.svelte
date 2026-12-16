@@ -5,7 +5,7 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 
-	import { cycleTheme, theme } from '$lib/theme.svelte';
+	import { cycleTheme, theme } from '#lib/theme.svelte.ts';
 
 	const next = $derived(theme.mode === 'dark' ? 'light' : 'dark');
 	const Icon = $derived(theme.mode === 'dark' ? Sun : Moon);
