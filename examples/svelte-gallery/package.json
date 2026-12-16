@@ -28,7 +28,7 @@
 		"@anarkisti/eslint-config": "^1",
 		"@playwright/test": "^1.65",
 		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.4",
+		"@sveltejs/kit": "^3.5",
 		"@sveltejs/vite-plugin-svelte": "^7",
 		"@types/node": "^26",
 		"@types/three": "^0.187.0",
