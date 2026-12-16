@@ -1,167 +1,188 @@
 # @glowbox/led-grid
 
-Framework-agnostic **3D LED-grid display** — an nx×ny×nz lattice of glowing
-"LEDs" you draw on like a tiny 3D canvas, rendered in WebGL and orbitable
-(auto-spin + drag + zoom). Zero dependencies.
+**▶ [Live demo](https://eetu.github.io/glowbox/)**
+
+A 3D grid of glowing LEDs that you draw on with calls such as `plot`, `line` and `sphere`, much as
+you would draw on a 2D canvas. The display takes care of the WebGL rendering, the glow, the slow
+spin, and letting the visitor drag and zoom. There is no scene graph to set up, and the package has
+no dependencies.
 
 ```sh
-yarn add @glowbox/led-grid
+npm install @glowbox/led-grid
 ```
 
 ```ts
 import { createLedDisplay } from '@glowbox/led-grid';
 
-const d = createLedDisplay(canvas, {
+const canvas = document.querySelector('canvas')!;
+const display = createLedDisplay(canvas, {
 	size: [8, 8, 8],
-	led: { glow: 3, offColor: '#0a0a12' },
-	color: { background: '#000', gain: 1.1 },
-	camera: { autoOrbit: true },
 	interaction: { zoom: true }
 });
-d?.onFrame((d, dt) => {
+
+display?.onFrame((d, dt) => {
 	d.clear();
-	d.sphere([4, 4, 4], 3, '#00aaff'); // filled=false → a hollow shell
-	d.plot(2, 5, 1, [1.4, 0.8, 0]); // array form; >1 blooms
+	d.sphere([4, 4, 4], 3, '#00aaff');
+	d.plot(2, 5, 1, [1.4, 0.8, 0]); // a value above 1 glows brighter
 });
 ```
 
-The display owns the WebGL render, orbit, zoom, resize and the animation loop —
-you just write voxels each frame. It holds **no** content of its own.
+Size the canvas with CSS, and the display follows when that box changes. `createLedDisplay` returns
+`null` when WebGL is unavailable or the grid has more than 4,000,000 LEDs, which is why the calls
+use `?.`.
+
+The grid is also a component in [@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte),
+[@glowbox/react](https://www.npmjs.com/package/@glowbox/react) and
+[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue). To play GIFs, images, text or audio
+levels on it, add [@glowbox/extras](https://www.npmjs.com/package/@glowbox/extras).
+
+## Drawing
+
+| method                                                  | draws                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `plot(x, y, z, color)`                                  | one LED, replacing its colour                                             |
+| `add(x, y, z, color)`                                   | one LED, adding to its colour, for overlapping glows                      |
+| `get(x, y, z)`                                          | nothing; returns the LED's `[r, g, b]`                                    |
+| `clear(color?)`                                         | every LED (default black)                                                 |
+| `fill(color)`                                           | every LED, the same as `clear(color)`                                     |
+| `line(a, b, color)`                                     | a line between two points                                                 |
+| `box(min, max, color, filled?)`                         | a wireframe box between two corners, or a solid one                       |
+| `sphere(center, radius, color, filled?)`                | a shell about one LED thick, or a solid ball                              |
+| `torus(center, major, minor, color, filled?, axis?)`    | a ring around `axis` (default `'y'`), as a tube's surface or solid        |
+| `cylinder(base, radius, height, color, filled?, axis?)` | a can standing on its base disc, as a wall with two end caps, or solid    |
+| `index(x, y, z)`                                        | nothing; returns the offset of the LED's first number in `leds`           |
+| `inBounds(x, y, z)`                                     | nothing; returns whether the position is on the grid                      |
+| `markAll()`                                             | nothing; call it after writing to `leds` so that the changed cells render |
+
+Points are `[x, y, z]` arrays. Coordinates are integers from `0` to `n - 1` on each axis. A fraction
+is cut off, and a position outside the grid is ignored. `+x` points right, `+y` up and `+z` toward
+the viewer, so `[0, 0, 0]` is the bottom left corner at the back.
+
+`leds` is the `Float32Array` behind the grid, with three numbers for each LED, and the LED at
+`x, y, z` starts at `3 * (x + nx * (y + ny * z))`.
+
+`createVoxelGrid(nx, ny, nz)` gives the same drawing methods without a canvas. It runs in Node,
+where a colour has to be an array or a hex string, because named CSS colours need a browser and come
+out black without one.
 
 ## Colours
 
-Everywhere a colour is accepted (`background`, `offColor`, `tint`, and every draw
-call) the type is `Color`:
+A colour is an `[r, g, b]` array of numbers from 0 to 1, or any CSS colour string. Only an array can
+go above 1, which makes an LED glow brighter. Alpha in a string is ignored.
 
-- `[r, g, b]` numbers in `0..1` — values `>1` are **extra-bright** (more bloom / HDR headroom).
-- any CSS string — `'#0a0a12'`, `'#f80'`, `'rgb(0 128 255)'`, `'tomato'`, `'hsl(…)'`.
-  (Strings are `0..255` → `0..1`, so only the array form can exceed 1.)
+Unlit LEDs are invisible by default. To hint at the grid, set `led.offColor` to a faint colour, and
+each unlit LED shows as a small speck.
 
-**Unlit LEDs** draw nothing by default (`offColor` is black) — only lit LEDs show,
-so the display reads as floating light with no dark lattice. To hint the physical
-grid, set `offColor` to a faint colour: it renders a tiny speck (`led.offSize`,
-default 0.35 of the glow) at each off node, the size of a real LED package.
+## Styles
 
-## Rendering (`led.style`)
+`led.style` picks one of two looks.
 
-Two looks, both reading on **any** background (dark or light):
+- **`'hologram'`** is the default. Each lit LED is a bright point with a soft halo, added to whatever
+  is behind it. A GPU without half-float textures draws it without the halo.
+- **`'comic'`** draws flat, opaque discs or squares with an ink outline. Brightness is reduced to a
+  few bands, so images and fading trails still read, and LEDs dimmer than 2 % are left out. With
+  `led.vivid`, every lit LED gets the full brightness of its hue instead.
 
-- **`hologram`** _(default)_ — LEDs as real emitters: each lit LED is a bright point
-  with a soft glow **halo**, tone-mapped and composited _in front of_ the background.
-  Internally an HDR (half-float) bloom pipeline (emissive → blur → ACES tone-map →
-  over-composite), falling back to an LDR over-composite when the half-float WebGL
-  extensions are unavailable.
-- **`comic`** — flat **cel-shaded** pop-art: each lit LED is a solid disc (or square)
-  with an optional bold ink outline — a comic-book / Ben-Day look. Brightness is
-  posterized into a few bands (keeping each LED's hue **and** relative brightness), so
-  tonal content — images, fading trails — reads faithfully. Set `led.vivid` for the
-  punchy flat variant instead: every lit LED at the **full value** of its hue (dim
-  voxels read vivid) — great for bold graphic content. Opaque and depth-tested; pairs
-  well with a light "paper" background.
+`led.shape: 'square'` leaves gaps at the default size. Set `led.size: 1` as well to make the squares
+meet.
 
-`glow`/`offColor`/`offSize` apply to the hologram style; `outline`/`outlineColor` to
-`comic`. `shape: 'square'` makes LEDs tile gap-free (no bg between them); `'round'` is
-the dotty LED-grid look.
+## Options
 
-**Performance.** Only **lit** voxels are packed and drawn each frame, so cost scales
-with how many LEDs are _on_, not with the grid volume — a thin shape in a huge grid
-stays cheap. (Setting `offColor` to a non-black lattice necessarily draws every node,
-so leave it black for big sparse grids.) The `display.stats` object exposes live
-`fps` / `frameMs` / `drawMs` / `renderMs` for profiling. Measured with
-`scripts/bench-led-grid.mjs` (640×480, hologram, auto-orbit; Apple M1, Chromium 149,
-ANGLE Metal) — everything below holds a vsync-locked 60 fps:
+Only `size`, the grid's `[nx, ny, nz]`, is required.
 
-| grid · program    | lit voxels | draw ms | render ms |
-| ----------------- | ---------- | ------- | --------- |
-| 32³ · torus shell | 1,560      | 1.5     | 0.1       |
-| 32³ · full fill   | 32,768     | 0.2     | 1.2       |
-| 64³ · torus shell | 6,280      | 4.8     | 0.2       |
-| 64³ · full fill   | 262,144    | 0.8     | 4.5       |
+| option                   | default               | what it does                                                                       |
+| ------------------------ | --------------------- | ---------------------------------------------------------------------------------- |
+| `theme`                  | `'dark'`              | `'light'` or `'auto'` (see [Themes](#themes))                                      |
+| `label`                  | `'LED grid'`          | accessible name; an empty string gives the default                                 |
+| `led.style`              | `'hologram'`          | or `'comic'`                                                                       |
+| `led.shape`              | `'round'`             | or `'square'`                                                                      |
+| `led.size`               | `0.6`                 | LED size as a share of the spacing; drawn at 2 to 64 device pixels                 |
+| `led.stagger`            | `false`               | shifts every other row by half a cell, which also reduces moiré                    |
+| `led.rgb`                | `false`               | splits each LED into red, green and blue parts                                     |
+| `led.rgbLayout`          | `'auto'`              | `'triad'`, `'quad'` or `'stripe'`; `'auto'` is triad for round and quad for square |
+| `led.glow`               | `2.2`                 | hologram; how fast the glow falls off, so a higher value is tighter                |
+| `led.offColor`           | black                 | hologram; colour of an unlit LED                                                   |
+| `led.offSize`            | `0.35`                | hologram; size of an unlit LED as a share of the glow                              |
+| `led.vivid`              | `false`               | comic; full brightness for every lit LED                                           |
+| `led.outline`            | `0.25`                | comic; outline width as a share of the radius, `0` for none; not drawn with `rgb`  |
+| `led.outlineColor`       | `[0.02, 0.02, 0.02]`  | comic; outline colour                                                              |
+| `color.background`       | `[0.01, 0.01, 0.02]`  | behind the LEDs                                                                    |
+| `color.gain`             | `1`                   | overall brightness                                                                 |
+| `color.tint`             | `[1, 1, 1]`           | multiplies every lit colour                                                        |
+| `camera.yaw`             | `0.6`                 | radians                                                                            |
+| `camera.pitch`           | `0.4`                 | radians                                                                            |
+| `camera.distance`        | `3.6`                 | changes when the visitor zooms                                                     |
+| `camera.fov`             | `0.9`                 | vertical field of view in radians; widened on a portrait canvas so the grid fits   |
+| `camera.projection`      | `'perspective'`       | or `'orthographic'`                                                                |
+| `camera.autoOrbit`       | `true`                | slow spin, paused during a drag; off by default under `prefers-reduced-motion`     |
+| `camera.orbitSpeed`      | `0.45`                | radians per second                                                                 |
+| `camera.pitchLimits`     | `[-1.4, 1.4]`         | how far a drag can tilt                                                            |
+| `interaction.drag`       | `true`                | drag to orbit                                                                      |
+| `interaction.dragSpeed`  | `0.01`                | radians per pixel                                                                  |
+| `interaction.zoom`       | `false`               | wheel and pinch zoom                                                               |
+| `interaction.zoomLimits` | `[1.5, 10]`           | nearest and farthest distance                                                      |
+| `quality.pixelRatio`     | `2`                   | upper limit on `devicePixelRatio`                                                  |
+| `quality.antialias`      | `true`                | fixed at creation                                                                  |
+| `quality.alpha`          | `false`               | transparent canvas, which ignores `color.background`; fixed at creation            |
+| `quality.paused`         | `false`               | stops the loop                                                                     |
+| `quality.fps`            | the screen's own rate | upper limit on frames per second; `0` removes the limit again                      |
 
-(`drawMs` is your callback — here the torus SDF scan dominates at 64³; `renderMs` is
-the GL submit, tracking lit count.) Re-run the script on your own hardware for real
-numbers; software rasterizers (SwiftShader) are far slower than any real GPU.
+While dragging or zooming is on, the canvas gets `touch-action: none`, so a touch on it doesn't
+scroll the page.
 
-## Voxel API
+## Methods
 
-Canvas-like drawing on the grid. `plot` / `add` / `get` take scalar `x, y, z`;
-`line` / `box` / `sphere` / `torus` / `cylinder` take `Vec3` tuples `[x, y, z]`. Every
-`color` is a `Color` (see above).
+| method                                | what it does                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `onFrame(callback)`                   | calls `callback(display, dt)` on every frame; returns a function that stops it       |
+| `setOptions(patch)`                   | changes any option except `size`, `quality.antialias` and `quality.alpha`            |
+| `setCamera({ yaw, pitch, distance })` | moves the camera, within `pitchLimits` and `zoomLimits`                              |
+| `setGain(gain)`                       | changes `color.gain`                                                                 |
+| `setPaused(paused)`                   | changes `quality.paused`                                                             |
+| `resize([nx, ny, nz])`                | changes the grid on the same canvas, keeping the camera and options                  |
+| `render()`                            | draws once, for use while paused                                                     |
+| `snapshot()`                          | returns a PNG data URL                                                               |
+| `stats`                               | smoothed `fps`, `frameMs`, `drawMs` (the callbacks) and `renderMs` (the WebGL calls) |
+| `dispose()`                           | stops for good; later calls do nothing                                               |
 
-| method                                                  | does                                                                          |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `plot(x, y, z, color)`                                  | set one voxel (**overwrite**)                                                 |
-| `add(x, y, z, color)`                                   | **additive** blend into a voxel (accumulate — for overlapping glows)          |
-| `get(x, y, z): RGB`                                     | read a voxel's `[r, g, b]`                                                    |
-| `clear(color?)`                                         | reset the whole grid (default black)                                          |
-| `fill(color)`                                           | set every voxel (alias of `clear(color)`)                                     |
-| `line(a, b, color)`                                     | voxel line between points `a` and `b`                                         |
-| `box(min, max, color, filled?)`                         | axis-aligned box between two **corners** `min`/`max` — filled, else wireframe |
-| `sphere(center, radius, color, filled?)`                | `filled` ball, else a ~1-voxel shell                                          |
-| `torus(center, major, minor, color, filled?, axis?)`    | ring around the `axis` (default `'y'`) — solid, else a tube shell             |
-| `cylinder(base, radius, height, color, filled?, axis?)` | upright can from its base disc — solid, else wall + end caps                  |
+## The frame loop
 
-Plus `index(x, y, z)` / `inBounds(x, y, z)` and the raw `leds` `Float32Array` (write it
-directly, then call `markAll()`). Draw headlessly with `createVoxelGrid(nx, ny, nz)` —
-same API, no canvas.
+`dt` is the time since the last frame in seconds, at most 0.05, so an animation doesn't jump after a
+stall. Several callbacks run in the order they were added, which lets you layer programs, and adding
+the same function twice runs it once.
 
-**Coordinates.** Integer coords `0..n-1` per axis; out-of-range is silently ignored.
-**+x** → right, **+y** → up, **+z** → toward the viewer (right-handed); voxel `[0, 0, 0]`
-is the min (left-bottom-back) corner, and the grid is centered in the view. If you write
-`leds` directly, the flat layout is `x + nx * (y + ny * z)` (× 3 RGB).
+The loop stops by itself while the browser tab is hidden. For a display hidden inside the page, set
+`quality.paused` instead of removing it, because that keeps the WebGL context. Callbacks don't run
+while the display is paused.
 
-## Options (all optional except `size`)
+`quality.fps` saves battery on a display that is always on, or matches the refresh rate of a real
+LED cube. Each frame still costs the same, so a lower limit doesn't help a scene that is too heavy.
 
-| group         | fields (defaults)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `led`         | `style` `'hologram'\|'comic'` · `shape` `'round'\|'square'` · `stagger` (false; brick lattice — offset every other row half a cell, also cuts moiré) · `rgb` (false; render each LED as R/G/B sub-emitters) · `rgbLayout` (`auto`\|`triad`\|`quad`\|`stripe`; sub-die packing) · `vivid` (false; comic: flat full-value pop-art vs cel-shade) · `outline` (0.25; comic ink border, 0 = off) · `outlineColor` (dark) · `size` (0.6) · `glow` (2.2) · `offColor` (black = no lattice; set faint to hint the grid) · `offSize` (0.35) |
-| `color`       | `background` (`[.01,.01,.02]`) · `gain` (1) · `tint` (`[1,1,1]`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `camera`      | `yaw`/`pitch` (.6/.4) · `distance` (3.6) · `fov` (.9) · `projection` `'perspective'\|'orthographic'` · `autoOrbit` (true — but defaults **off** under `prefers-reduced-motion`; set it explicitly to override) · `orbitSpeed` (.45) · `pitchLimits` (±1.4)                                                                                                                                                                                                                                                                         |
-| `interaction` | `drag` (true) · `dragSpeed` (.01) · `zoom` (false) · `zoomLimits` (`[1.5,10]`)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `quality`     | `pixelRatio` (2) · `antialias` (true) · `alpha` (false; transparent canvas — the glow floats over the page, `background` ignored; fixed at creation) · `paused` (false) · `fps` (uncapped; cap the loop — see below)                                                                                                                                                                                                                                                                                                               |
-
-Plus a top-level **`label`** — the canvas's accessible name (the display sets
-`role="img"` + `aria-label`; default `'LED grid'`). While `drag` or `zoom` is enabled the
-canvas also gets `touch-action: none`, so touch-orbit doesn't fight page scroll.
-
-## Display methods
-
-`onFrame(cb) → stop()` (cb receives `(display, dt)` — **`dt` is seconds** since the last
-frame, clamped to ≤ 0.05 so a stall / tab-switch won't jerk your animation; callbacks
-**stack** in subscription order, so layer programs by subscribing several — each
-`stop()` removes only its own), `render()`,
-`setGain(g)`, `setPaused(b)` (freeze → render
-on demand), `setOptions(patch)` (live-update anything but `size`), `setCamera({yaw,
-pitch,distance})`, `resize(size?)`, `snapshot(): string` (PNG data URL — for previews /
-LED-cube frame export), `dispose()`.
-
-**Frame-rate cap.** `quality.fps` limits the render loop (e.g. `{ quality: { fps: 30 } }`);
-omit it for the display's native refresh rate. It's a **power / cadence** knob — lower it
-for an always-on ambient display to cut GPU/battery, or match a hardware LED-cube's
-refresh rate. It is _not_ a speed-up: each frame still costs the same, so it won't rescue a
-GPU-bound scene (watch `display.stats.fps` for the actual rate).
-
-**Pausing.** Freeze the loop with `quality.paused` (or `setPaused(true)`); it already
-auto-pauses when the browser **tab** is hidden. For a display hidden _within_ the page (a
-route/tab swap in your app), toggle `quality.paused` rather than unmounting — cheaper, and
-it keeps the WebGL context warm.
-
-`resize()` recomputes the drawing buffer from the canvas box; `resize([nx, ny, nz])`
-also **changes the grid size in place** — reallocating on the same canvas (no context
-loss), preserving camera + options. The display also **recovers from WebGL context
-loss** on its own (tab backgrounded, driver reset): it rebuilds the renderer on restore
-and repaints your content.
-
-Framework wrappers build on this core — see **[@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte)**,
-**[@glowbox/react](https://www.npmjs.com/package/@glowbox/react)** and **[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue)**; content helpers (GIF /
-image / text) live in **[@glowbox/extras](https://www.npmjs.com/package/@glowbox/extras)**. Live demos:
-<https://eetu.github.io/glowbox/>.
+If the browser drops the WebGL context, the display rebuilds itself when the context returns. Other
+code can read the canvas at any time, with `drawImage` for example.
 
 ## Themes
 
-`theme` bundles the look and the ground: `'dark'` (the default — the additive
-`hologram` glow in a near-black room), `'light'` (the `comic` cel-shaded look, whose
-opaque ink-outlined LEDs survive a bright page, on a bone ground), or `'auto'` to follow
-the page's `prefers-color-scheme`. A glow is additive, so on a pale ground there is
-nothing for it to add to — the light theme switches the look rather than tinting the
-room. Set `led.style` or `color.background` yourself and that knob is yours for good.
+`theme: 'light'` switches to the comic style on a pale ground, because a glow adds light and has
+nothing to add to on white. `theme: 'auto'` follows the page's `prefers-color-scheme`. If you set
+`led.style` or `color.background` yourself, the theme leaves that option alone.
+
+## Performance
+
+Only lit LEDs are drawn, so the cost follows the number of lit LEDs rather than the size of the
+grid. An `offColor` other than black draws every LED, so leave it black on a large, sparse grid.
+
+These were measured with `scripts/bench-led-grid.mjs` at 640×480 in the hologram style with
+auto-orbit, on an Apple M1 in Chromium 149 with ANGLE Metal. Every row held 60 fps with vsync on.
+
+| grid and program  | lit LEDs | draw ms | render ms |
+| ----------------- | -------- | ------- | --------- |
+| 32³ · torus shell | 1,560    | 1.5     | 0.1       |
+| 32³ · full fill   | 32,768   | 0.2     | 1.2       |
+| 64³ · torus shell | 6,280    | 4.8     | 0.2       |
+| 64³ · full fill   | 262,144  | 0.8     | 4.5       |
+
+"Draw" is the time in the callback and "render" the time spent issuing WebGL calls. Software
+rendering, as with SwiftShader, is far slower than any GPU.
+
+MIT licensed.

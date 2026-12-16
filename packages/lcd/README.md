@@ -1,136 +1,139 @@
 # @glowbox/lcd
 
-A character **LCD module** (HD44780-class — the 16×2) as a canvas component: the
-glowbox family's first **reflective** display. Dark ink on a lit pane, native to a
-light page the way every emissive sibling is native to a dark one. Zero dependencies.
+**▶ [Live demo](https://eetu.github.io/glowbox/lcd)**
 
-The reason it exists is the **liquid crystal**, not the character grid (a div grid and
-an LCD webfont render the layout for free):
-
-- **A dot is a shutter, and shutters are slow.** Every dot chases its target over real
-  tens of milliseconds — rise faster than fall, so moving text drags a trailing ghost.
-  Cutting the power doesn't blank the glass; the ink drains out at crystal speed.
-- **The contrast pot is a knob, not a colour.** Too low sinks the ink into the ghost
-  lattice; overdriving past ~0.85 raises the undriven dots and grows passive-matrix
-  **crosstalk** — faint streaks down heavily driven columns, exactly what twisting the
-  trimmer too far does.
-- **Boot is the uninitialised controller**: power-up shows the top row as solid blocks
-  for a moment — the most recognisable 16×2 symptom there is.
-- **CGRAM**: 8 custom glyph slots (`setGlyph`), addressed from text by code points 0–7,
-  5×8 like the hardware — the bar-chart/animation party trick.
-- **`age`** runs the family wear arc at column-driver granularity: dimming, then a
-  flickering column, then a dead blank stripe of bare lattice.
+A character LCD drawn on a canvas, like the 16×2 modules used with an Arduino. A web font can imitate
+the letters, but this package also imitates the liquid crystal. Dots darken and clear slowly, so
+changing text leaves a faint trail, and a contrast set too high brings up streaks. The dark ink on a
+pale panel suits a light page. The package has no dependencies.
 
 ```sh
-yarn add @glowbox/lcd
+npm install @glowbox/lcd
 ```
 
 ```ts
 import { createLcdModule } from '@glowbox/lcd';
 
-const lcd = createLcdModule(canvas, { cols: 16, rows: 2, text: 'HELLO\nWORLD' });
+const canvas = document.querySelector('canvas')!;
+const lcd = createLcdModule(canvas, { cols: 16, rows: 2, text: 'HELLO\nWORLD', cursor: 'block' });
+
 lcd?.setLine(1, 'READY>');
 lcd?.setCursor(6, 1);
-lcd?.setOptions({ cursor: 'block' });
 ```
+
+Size the canvas with CSS, and the display redraws when that box changes. `createLcdModule` returns
+`null` when the browser can't give a 2D canvas, which is why the calls use `?.`.
+
+The display is also a component in [@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte),
+[@glowbox/react](https://www.npmjs.com/package/@glowbox/react) and
+[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue).
 
 ## Options
 
-| option       | default         | notes                                                                                          |
-| ------------ | --------------- | ---------------------------------------------------------------------------------------------- |
-| `cols`       | `16`            | character columns                                                                              |
-| `rows`       | `2`             | character rows                                                                                 |
-| `text`       | `''`            | `'\n'` splits rows, or one string per row; truncated/padded to the grid                        |
-| `panel`      | `'green'`       | `'green'` (STN, readable unlit) · `'blue'` (negative — needs its backlight) · `'white'` (FSTN) |
-| `backlight`  | `true`          | `true`/`false` or a 0..1 level; on the blue glass it IS the image                              |
-| `contrast`   | `0.8`           | the trimmer 0..1; past ~0.85 the lattice darkens and crosstalk streaks grow                    |
-| `response`   | `0.4`           | liquid-crystal speed 0..1 (≈100 ms rise); 0 snaps, 1 is cold glass                             |
-| `ghost`      | `true`          | the resting dot lattice                                                                        |
-| `cursor`     | `'none'`        | `'line'` (steady underline) · `'block'` (blinking); position via `setCursor`                   |
-| `age`        | `0`             | wear 0..1: dim → flickering column → dead column                                               |
-| `glyphs`     | —               | extension face over the vendored ASCII font (see below); `null` resets                         |
-| `on`         | `true`          | power; off drains the ink, then the pane sits unlit                                            |
-| `boot`       | `true`          | the uninitialised boot row (skipped under reduced motion)                                      |
-| `bezel`      | dark plastic    | `Color`; a frame hugging the glass (canvas past it is transparent); `null` = none, glass fills |
-| `bezelWidth` | `3`             | frame thickness in dot pitches (max 16); `0` matches `bezel: null`                             |
-| `theme`      | `'dark'`        | `'light'` / `'auto'` bundle the colour defaults (see Themes)                                   |
-| `pixelRatio` | `2`             | cap on `devicePixelRatio`                                                                      |
-| `label`      | `'lcd display'` | accessible name (`aria-label`); the shown text is appended; `''` hides                         |
+| option       | default         | what it does                                                                      |
+| ------------ | --------------- | --------------------------------------------------------------------------------- |
+| `cols`       | `16`            | characters across                                                                 |
+| `rows`       | `2`             | rows of characters                                                                |
+| `text`       | `''`            | a string with `\n` between rows, or an array with one string per row              |
+| `panel`      | `'green'`       | `'white'`, or `'blue'` with light text (see [Panels](#panels))                    |
+| `backlight`  | `true`          | `false`, or a level from 0 to 1                                                   |
+| `contrast`   | `0.8`           | 0 to 1; unlit dots darken and streaks appear past about 0.85                      |
+| `response`   | `0.4`           | how slowly the dots change, 0 to 1; `0` for at once                               |
+| `ghost`      | `true`          | shows the dots that are off                                                       |
+| `cursor`     | `'none'`        | `'line'` for a steady underline, `'block'` for a blinking block                   |
+| `glyphs`     | none            | more characters (see [Characters](#characters)); `null` removes them              |
+| `age`        | `0`             | wear, 0 to 1 (see [Wear](#wear))                                                  |
+| `on`         | `true`          | the power; the text fades out slowly when it goes off                             |
+| `boot`       | `true`          | shows the top row as solid blocks for 0.8 seconds at power-on                     |
+| `bezel`      | by `theme`      | frame around the glass; `null` for none                                           |
+| `bezelWidth` | `3`             | thickness of the frame, measured in dots, up to 16; `0` for none                  |
+| `theme`      | `'dark'`        | `'light'` or `'auto'` (see [Themes](#themes))                                     |
+| `pixelRatio` | `2`             | upper limit on `devicePixelRatio`                                                 |
+| `label`      | `'lcd display'` | accessible name, followed by the text; `''` hides the display from screen readers |
 
-Colours are the family `Color` (`[r,g,b]` 0..1 or any CSS string). Every option is
-live-updatable via `setOptions(patch)`.
+A colour is any CSS colour string or an `[r, g, b]` array of numbers from 0 to 1.
 
-## Handle
+Text that is too long for a row is cut. If you reduce `cols` or `rows`, the text that no longer fits
+is gone, and doesn't come back when you increase them again.
 
-`setText(text)` / `setLine(row, text)` / `setGlyph(slot, rows)` / `setCursor(col, row)`
-/ `power(on)` drive the module; `cellAt(clientX, clientY)` and `cellRect(x, y)` expose
-the layout maths (viewport coordinates — the family hit-test pair); `setOptions`,
-`resize`, `snapshot()` (PNG data URL) and `dispose()` are the family contract. The
-canvas gets `role="img"` and an `aria-label` that reads what the module says.
+At the default `response` a dot takes about 100 ms to darken and 180 ms to clear. Under
+`prefers-reduced-motion` the solid blocks at power-on are skipped and the block cursor doesn't blink.
 
-### Custom glyphs (CGRAM)
+### Panels
 
-```ts
-// A bar-chart glyph in slot 0: 8 rows of 5-bit masks, bit 4 = leftmost dot.
-lcd.setGlyph(0, [0, 0, 0, 0b11111, 0b11111, 0b11111, 0b11111, 0]);
-lcd.setText('LEVEL ' + '\u0000'.repeat(5)); // text addresses CGRAM by code point
-```
+| `panel`   | looks like                                                 |
+| --------- | ---------------------------------------------------------- |
+| `'green'` | dark text on yellow-green, readable without the backlight  |
+| `'white'` | dark text on pale grey, readable without the backlight     |
+| `'blue'`  | light text on blue; nearly invisible without the backlight |
 
-### Extension faces (`glyphs`)
+The panel's colours are exported as `PANELS`.
 
-The vendored face covers printable ASCII (`repertoire5x7()` lists it). Teach the
-module more by injecting a glyph table — character → 5×7 ASCII art (`'#'` = ink,
-7 rows of 5), the face's own authoring format:
+## Methods
+
+| method                     | what it does                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `setText(text)`            | fills the display from a string with `\n` between rows, or an array of strings    |
+| `setLine(row, text)`       | fills one row                                                                     |
+| `setCursor(col, row)`      | moves the cursor, which shows only if `cursor` is set                             |
+| `setGlyph(slot, rows)`     | defines a character (see [Characters](#characters))                               |
+| `power(on)`                | switches the display on or off                                                    |
+| `cellAt(clientX, clientY)` | returns the `{ x, y }` of the character at a point in the viewport, or `null`     |
+| `cellRect(x, y)`           | returns the character's `{ left, top, width, height }` in the viewport, or `null` |
+| `setOptions(patch)`        | changes any option                                                                |
+| `resize()`                 | fits the canvas again; runs by itself when the canvas box changes                 |
+| `snapshot()`               | returns a PNG data URL                                                            |
+| `dispose()`                | stops for good; later calls do nothing                                            |
+
+## Characters
+
+The display knows printable ASCII. `repertoire5x7()` lists the characters.
+
+For Nordic and Western European letters, add the table that comes with the package. It is left out of
+your bundle if you don't import it.
 
 ```ts
 import { createLcdModule, LATIN_5X7 } from '@glowbox/lcd';
+
 createLcdModule(canvas, { glyphs: LATIN_5X7 }); // Å Ä Ö å ä ö Ø ø Æ æ Ü ü ß É é Ñ ñ Ç ç °
 ```
 
-`LATIN_5X7` is the Western-European/Nordic table — the A02 ROM's territory (the
-ubiquitous A00 ROM had katakana here and no accents at all; that's what CGRAM was
-for). It ships in the package but tree-shakes away unless imported. CGRAM code
-points 0–7 always win over injected glyphs; patch `glyphs: null` to hand back the
-plain face. Author your own table in the same art format (`compile5x7` gives the
-raw masks if you need them).
+A table of your own maps each character to a drawing of 7 rows with 5 characters each, where `#` is a
+dark dot. `compile5x7` turns such a drawing into numbers.
 
-## Pixel data
+`setGlyph` defines up to eight characters in slots 0 to 7, as on the real chip. The text uses them
+as the characters `\u0000` to `\u0007`, and they go before any other character with that code.
 
-For a game painting into its own low-resolution raster, the module comes as **data on whole
-pixels**, in the shape every glowbox core shares (a `PixelLayout` of `PixelPart`s, each the
-`PixelRect`s it covers). The layout is built once; each frame is three pure steps, functions of
-their inputs and `(t, seed)`, running the canvas core's own drive, crystal and contrast maths:
+```ts
+// Eight rows of five bits each. The highest bit is the leftmost dot.
+lcd?.setGlyph(0, [0, 0, 0, 0b11111, 0b11111, 0b11111, 0b11111, 0]);
+lcd?.setText('LEVEL ' + '\u0000'.repeat(5));
+```
 
-- **`lcdPixels({ cols, rows, dot, pitch })`** gives the dots as parts `{ col, row, cell,
-rects }`, one rect each, row-major. A 16×2 at 1 px a dot is **95 × 18 px**: dots touch
-  within a cell, with a pitch between characters and two between rows, so the ghost lattice
-  reads as the 5×8 cell boxes. `pitch` defaults to `round(dot / 0.86)`, the canvas render's
-  ratio (dots part by a pixel from 4 px); `{ dot: 1, pitch: 2 }` is 189 × 35, a lattice of
-  separate dots. The glass around the field is yours to paint.
-- **`lcdTargets(text, { cols, rows, cgram, glyphs, cursor, boot, on, t })`** gives the dots
-  the controller drives, as a `Uint8Array`; `t` is seconds since power-on, which times the boot
-  row and the cursor blink.
-- **`stepCrystals(state, target, dt, response)`** moves the crystal state (a `Float32Array`)
-  in place. Rise beats fall, so changed text smears and power-off drains. A step is the exact
-  exponential, and `crystalAt(from, to, dt, response)` is one dot's closed form, for a world
-  that rewinds.
-- **`lcdInk(state, { cols, contrast, ghost, panel, backlight, age, seed, t })`** gives each
-  dot's ink, 0..1: the ghost lattice, overdrive (a darker lattice, crosstalk streaks down
-  driven columns), the blue glass riding its backlight, and wear per dot column by the seeded
-  `wearLevels`: dimming, a flickering column, then a dead one of bare lattice.
+## Wear
 
-**Ink darkens; it does not glow.** Paint each dot as the panel's `ink` mixed over its pane by
-the level. Only a backlit pane gives light (`paneOff` → `pane` with the backlight); on the
-negative blue glass the ink is that backlight let through, so it goes out with it.
+With `age` above 0 the text dims. As it grows, one column of dots starts to flicker, and then it goes
+blank from top to bottom.
+
+## Themes
+
+A theme only changes the frame. `bezel` is `'#14161a'` in the dark theme and `'#c6c2b7'` in the light
+one, and the glass stays as `panel` says. `theme: 'auto'` follows the page's `prefers-color-scheme`. A
+`bezel` you set yourself stays through every theme change.
+
+## Pixel data for games
+
+For a game that draws into its own low-resolution raster, the display also comes as rectangles on
+whole pixels.
 
 ```ts
 import { lcdInk, lcdPixels, lcdTargets, PANELS, stepCrystals } from '@glowbox/lcd';
 
-const lcd = lcdPixels(); // 95 × 18
+const lcd = lcdPixels(); // 95 × 18 px
 const state = new Float32Array(lcd.parts.length);
 const { pane, ink } = PANELS.green;
 
-// each frame
+// on every frame, with `dt` and `t` in seconds
 stepCrystals(state, lcdTargets(text, { cursor, t }), dt);
 const level = lcdInk(state, { age, seed, t });
 fill(pane, x0, y0, lcd.width, lcd.height);
@@ -139,21 +142,24 @@ lcd.parts.forEach(({ rects: [r] }, i) =>
 );
 ```
 
-## No sound
+| export                                      | what it does                                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `lcdPixels({ cols, rows, dot, pitch })`     | returns `{ width, height, parts }` with a part `{ col, row, cell, rects }` for each dot |
+| `lcdTargets(text, options)`                 | says which dots should be dark, as a `Uint8Array`                                       |
+| `stepCrystals(state, target, dt, response)` | moves `state` towards the target, and returns `true` while anything still changes       |
+| `crystalAt(from, to, dt, response)`         | returns one dot after a time, for a game that can go backwards                          |
+| `lcdInk(state, options)`                    | returns how dark each dot is, from 0 to 1                                               |
 
-An LED-backlit module is silent — like the vfd, this core ships no sound module. (The
-EL-inverter whine of older glass is a niche for the day someone misses it.)
+- `cols`, `rows` and `response` default to 16, 2 and 0.4.
+- `dot` is the size of a dot (1) and `pitch` the distance between dots. Dots touch until they are 4
+  px, with a gap between characters. `{ dot: 1, pitch: 2 }` separates them and makes a 16×2 display
+  189 × 35 px.
+- `lcdTargets` takes `cols`, `rows`, `glyphs`, `cgram` (the slots of `setGlyph`), `cursor` as
+  `{ col, row, style }`, `on`, and `t` in seconds since power-on. The blocks at power-on are off here
+  unless you pass `boot: true`.
+- `lcdInk` takes `cols`, `panel`, `contrast`, `ghost`, `backlight`, `age`, `seed` and `t`. The wear
+  behind it is exported as `wearLevels`.
+- The ink darkens and doesn't glow. Mix it over the panel's colour as above. Only the backlight gives
+  light, so go from `paneOff` to `pane` as it comes on. On the blue panel the text goes out with it.
 
-## Themes
-
-`theme` bundles the colour **defaults**: `'dark'` (the default — near-black plastic),
-`'light'` (pale grey plastic), or `'auto'` to follow the page's `prefers-color-scheme`.
-
-The glass is **hardware, not a mood**: a reflective pane already belongs on a light page,
-so `panel` stays your choice and the theme only moves the plastic around it. A `bezel`
-you set yourself is yours for good.
-
-Wrappers: **[@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte)** ·
-**[@glowbox/react](https://www.npmjs.com/package/@glowbox/react)** ·
-**[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue)**. Live demo:
-<https://eetu.github.io/glowbox/>.
+MIT licensed.

@@ -1,75 +1,196 @@
 # @glowbox/neon
 
-A **glass-tube neon sign component** — a sibling rendering core to
-**[@glowbox/nixie](https://www.npmjs.com/package/@glowbox/nixie)**,
-**[@glowbox/led-grid](https://www.npmjs.com/package/@glowbox/led-grid)**,
-**[@glowbox/seven-segment](https://www.npmjs.com/package/@glowbox/seven-segment)**,
-**[@glowbox/flip-dot](https://www.npmjs.com/package/@glowbox/flip-dot)** and
-**[@glowbox/split-flap](https://www.npmjs.com/package/@glowbox/split-flap)**.
-CSS `text-shadow` puts a glow on any font for free; this gives you the
-**glass**: tubes bent from single-stroke letterforms that exist as objects —
-visible unlit, struck alive through arcing electrodes, ageing until a section
-dies — with an optional transformer hum. Zero runtime deps.
+**▶ [Live demo](https://eetu.github.io/glowbox/neon)**
+
+A neon sign drawn on a canvas. CSS `text-shadow` can make any font glow, but a neon sign is made of
+glass, and this package draws the glass. The letters are bent tubes that you can still see when the
+power is off. They flicker and catch when the sign comes on, they wear out one by one, and the
+transformer can hum. The package has no dependencies.
 
 ```sh
-yarn add @glowbox/neon
+npm install @glowbox/neon
 ```
 
 ```ts
 import { createNeonSign } from '@glowbox/neon';
 
+const canvas = document.querySelector('canvas')!;
 const sign = createNeonSign(canvas, { text: 'Cocktails', gas: 'rose', sound: true });
+
 sign?.power(false); // dark glass on the wall
-sign?.power(true); // …and the strike sequence
+sign?.power(true); // the tubes light again, with the flicker
 ```
 
-Give it a canvas; it owns the 2D render, the strike/flicker animation, resize,
-and the render loop — which runs **only while something is in flight**; a
-resting sign, lit or dark, costs nothing.
+Size the canvas with CSS, and the sign redraws when that box changes. Nothing runs while the light is
+steady. `createNeonSign` returns `null` when the browser can't give a 2D canvas, which is why the
+calls use `?.`.
 
-## What a text-shadow can't do
+The sign is also a component in [@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte),
+[@glowbox/react](https://www.npmjs.com/package/@glowbox/react) and
+[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue).
 
-- **Real tube geometry.** Letterforms are **stroked centrelines** — the path
-  the glass bender follows — from vendored Hershey single-stroke faces, corner-
-  rounded into bends, one constant-width tube per section with an electrode
-  stub at each free end. Categorically different from glowing filled Helvetica.
-- **The unlit tube is drawn, always.** Powered off or dead, the glass still
-  hangs on the wall: phosphor-coated fills show their paint, clear gases pale
-  glass. A text-shadow at 0 opacity is nothing.
-- **A strike is a sequence, not a fade-in.** The electrodes arc while the tube
-  stays dark, ignition takes with a few partial pops, overshoots white-hot and
-  settles; sections stagger like independently-warming tubes ('reveal' walks
-  them in order). Turn-off is near-instant — the discharge just stops.
-- **The wear arc.** `age` applies deterministic per-tube dimming; past ~0.7 the
-  most-worn section starts flickering, from ~0.95 it is dead glass while the
-  runner-up takes over — the MOT L sign, at tube granularity.
-- **The transformer.** `sound: true` hums at twice the mains frequency (level
-  tracking how much tube is lit — it dies with a dropout) with a crackle as
-  ignition takes. `tired: true` is the failing transformer: hard whole-sign
-  dropouts, staggered re-strikes.
+## Options
 
-## Letterforms
+`setOptions(patch)` changes any of these on a running sign.
 
-Two faces are vendored as packed single-stroke data (a few kB total):
-**`'script'`** (Hershey Script — connected cursive, the classic window sign;
-one tube runs a whole word) and **`'sans'`** (Hershey Simplex — block channel
-letters, one tube per glyph). Coverage is **printable ASCII**; anything else is
-skipped with one dev warning. Emoji/CJK are out of scope.
+### Text and layout
 
-The `font` option also takes a custom **`NeonFont`** — a glyph table of
-centreline polylines (y-down, baseline 0) with `capHeight`/`ascent`/`descent`.
-A one-glyph face whose strokes are your logo works.
+| option          | default    | what it does                                                                    |
+| --------------- | ---------- | ------------------------------------------------------------------------------- |
+| `text`          | `''`       | the text, with `\n` between lines                                               |
+| `font`          | `'script'` | joined handwriting, `'sans'` for block letters, or a [font of your own](#fonts) |
+| `art`           | none       | drawings behind or beside the text (see [Artwork](#artwork))                    |
+| `align`         | `'center'` | or `'left'` or `'right'`                                                        |
+| `lineSpacing`   | `1.1`      | distance between lines, as a multiple of the font's height; at least 0.5        |
+| `lineScale`     | `1`        | letter size for each line, as an array; the tube keeps its width                |
+| `letterSpacing` | `0`        | extra space between letters as a share of capital height; pulls script apart    |
+| `tilt`          | `0`        | angle of the text in degrees; negative rises to the right                       |
+| `padding`       | `0.08`     | margin as a share of the canvas, 0 to 0.4                                       |
+| `outline`       | `false`    | bends the tube around each letter (see [Painted letters](#painted-letters))     |
+| `tubes`         | `'auto'`   | how much text one tube covers (see [Tubes](#tubes))                             |
 
-The Hershey Fonts were originally created by Dr. A. V. Hershey while working
-at the U. S. National Bureau of Standards; the format of the font data was
-originally created by James Hurt (Cognition, Inc.). The acknowledgement ships
-inside the package as the `HERSHEY_LICENSE` export (referenced by the face
-data, so bundlers keep it) and as `LICENSE-hershey`; full terms there.
+### Colour
+
+| option      | default          | what it does                                                                    |
+| ----------- | ---------------- | ------------------------------------------------------------------------------- |
+| `gas`       | `'neon'`         | what is in the glass (see [Gases](#gases))                                      |
+| `color`     | from the gas     | one colour, or an array with one for each line; `null` goes back to the gas     |
+| `wordColor` | none             | an array with a colour for each word; `null` leaves a word as it was            |
+| `glow`      | `0.7`            | glow strength, 0 to 1                                                           |
+| `polarity`  | `'emit'`         | `'absorb'` darkens the wall where the tubes are (see [Pale walls](#pale-walls)) |
+| `wall`      | by `polarity`    | the wall behind the sign; `null` for a transparent canvas                       |
+| `face`      | none             | painted letters under the tubes (see [Painted letters](#painted-letters))       |
+| `glass`     | to suit the wall | colour of the unlit tube; the gas tints it                                      |
+| `electrode` | to suit the wall | colour of the metal caps at the ends of a tube                                  |
+| `theme`     | `'dark'`         | `'light'` or `'auto'` (see [Themes](#themes))                                   |
+
+### Power and movement
+
+| option     | default    | what it does                                                     |
+| ---------- | ---------- | ---------------------------------------------------------------- |
+| `on`       | `true`     | the power; unlit glass stays visible when off                    |
+| `lineOn`   | all on     | a switch for each line, as an array                              |
+| `wordOn`   | all on     | a switch for each word, as an array                              |
+| `program`  | `'steady'` | `'flash'`, `'chase'` or `'reveal'` (see [Programs](#programs))   |
+| `speed`    | `1`        | speed of the program, 0.1 to 8                                   |
+| `strikeMs` | `900`      | how long a tube takes to light, in milliseconds; `0` for instant |
+| `age`      | `0`        | wear, 0 to 1 (see [Wear and faults](#wear-and-faults))           |
+| `flicker`  | `0`        | how often tubes dip at random, 0 to 1                            |
+| `tired`    | `false`    | a failing transformer that drops the whole sign now and then     |
+
+### Sound and page
+
+| option       | default       | what it does                                                                   |
+| ------------ | ------------- | ------------------------------------------------------------------------------ |
+| `sound`      | off           | `true` (volume 0.5), or a volume from 0 to 1                                   |
+| `mains`      | `50`          | mains frequency in Hz, 50 or 60; the hum is at twice this                      |
+| `pixelRatio` | `2`           | upper limit on `devicePixelRatio`                                              |
+| `label`      | `'neon sign'` | accessible name, followed by the text; `''` hides the sign from screen readers |
+
+A colour is any CSS colour string or an `[r, g, b]` array of numbers from 0 to 1. In `color`, `face`,
+`outline` and `lineScale`, an array shorter than the text starts over from the first entry. In
+`lineOn` and `wordOn`, a missing entry means on.
+
+A sign is drawn with a simpler glow and without electrodes when its letters are less than 28 CSS px
+tall or it has more than 24 tubes. Below 13 px the glow is simpler still.
+
+Under `prefers-reduced-motion` every program is steady, tubes light at once, and `flicker` and `tired`
+do nothing.
+
+## Methods
+
+| method                        | what it does                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `setText(text)`               | makes new tubes and lights them; the same text again does nothing            |
+| `power(on)`                   | switches the sign off, or on with a new flicker                              |
+| `jolt(tube?)`                 | makes one lit tube stutter, or the whole sign without a number               |
+| `sectionAt(clientX, clientY)` | returns the number of the tube at a point in the viewport, or `null`         |
+| `sectionRect(tube)`           | returns the tube's `{ left, top, width, height }` in the viewport, or `null` |
+| `setOptions(patch)`           | changes any option                                                           |
+| `resize()`                    | fits the canvas again; runs by itself when the canvas box changes            |
+| `snapshot()`                  | returns a PNG data URL                                                       |
+| `dispose()`                   | stops for good; later calls do nothing                                       |
+
+A new sign starts lit. To show the tubes catching when the page loads, create it with `on: false` and
+call `power(true)`.
+
+## Tubes
+
+A tube, called a section in the API, lights, flickers, wears out and dies as one. `tubes` decides how
+much text goes into each:
+
+| `tubes`   | one tube for each                                                      |
+| --------- | ---------------------------------------------------------------------- |
+| `'auto'`  | word, unless the font says otherwise                                   |
+| `'word'`  | word                                                                   |
+| `'glyph'` | letter; pick this to have one letter go dark, or to chase along a word |
+| `'line'`  | line                                                                   |
+
+`lineOn` switches whole lines. `wordOn` and `wordColor` count the words through the whole text, so
+in a motel sign HOTEL is 0, NO is 1 and VACANCY is 2:
+
+```ts
+const motel = createNeonSign(canvas, {
+	text: 'HOTEL\nNO VACANCY',
+	font: 'sans',
+	lineScale: [2, 1],
+	color: '#4aa8ff',
+	wordColor: [null, '#ff3b30', null],
+	wordOn: [true, false, true] // NO is dark, and the rest stays lit
+});
+motel?.setOptions({ wordOn: [true, true, true] }); // NO lights with a flicker
+```
+
+With `tubes: 'line'`, a whole line follows the switch and colour of its first word.
+
+## Gases
+
+The gas sets the colour of the light, how white the middle of the tube burns and the tint of the
+unlit glass.
+
+| `gas`      | lit         | unlit                     |
+| ---------- | ----------- | ------------------------- |
+| `'neon'`   | red-orange  | clear glass, faintly warm |
+| `'argon'`  | pale blue   | clear glass, faintly blue |
+| `'helium'` | salmon pink | clear glass, faintly pink |
+| `'co2'`    | cool white  | clear glass, grey         |
+| `'green'`  | green       | visible green coating     |
+| `'gold'`   | gold        | visible gold coating      |
+| `'rose'`   | pink        | visible pink coating      |
+
+`color` replaces the colour of the light, and the gas still decides the rest. The values are exported
+as `GASES`.
+
+## Fonts
+
+Both built-in fonts cover printable ASCII. Other characters are skipped, with a warning in the
+console.
+
+A font of your own is a `NeonFont`, made of lines that the tube follows rather than filled shapes. A
+font with one character can hold a logo.
+
+```ts
+const font: NeonFont = {
+	capHeight: 21, // the size that everything else is relative to
+	ascent: 21,
+	descent: 7,
+	glyphs: { A: { adv: 18, strokes: pathToStrokes('M1 0 L9 -21 L17 0 M4 -7 H14') } }
+};
+```
+
+Coordinates have y pointing down and the baseline at 0, and `adv` is the distance to the next
+character. `grouping: 'glyph'` gives the font one tube for each letter under `tubes: 'auto'`, and
+`license` can hold a notice that has to travel with the font. `pathToStrokes(d)` turns SVG path data
+into strokes, and throws if the data is malformed.
+
+The built-in fonts are the Hershey Fonts, originally created by Dr. A. V. Hershey while working at the
+U. S. National Bureau of Standards. The format of the font data was originally created by James Hurt,
+Cognition, Inc. This notice is exported as `HERSHEY_LICENSE`, and the full terms are in
+`LICENSE-hershey` in the package.
 
 ## Artwork
 
-Real signs put the martini glass beside the word, not in it. `art` composes
-single-stroke pieces against the text block:
+`art` adds drawings to the sign, such as a martini glass beside the word.
 
 ```ts
 createNeonSign(canvas, {
@@ -82,288 +203,177 @@ createNeonSign(canvas, {
 });
 ```
 
-`d` is SVG path data (a `d` string or several — author in any vector editor)
-or centreline polylines. `place` anchors the piece `behind` the text or beside
-it (`left`/`right`/`above`/`below`); `size` scales it against the text block's
-height (a flat rule by its length), `dx`/`dy` nudge, `rotate` tilts. Each piece is its own tube — its own
-`gas`/`color`, its own strike, wear and death; `tubes: 'path'` splits it per
-subpath, `steady: true` wires it past the flasher cam (the diner border that
-stays lit around the blinking word), and `behind` pieces light first under
-`'reveal'`.
+| field          | default     | what it does                                                            |
+| -------------- | ----------- | ----------------------------------------------------------------------- |
+| `d`            | required    | SVG path data as one string or several, or arrays of `[x, y]` points    |
+| `place`        | `'behind'`  | or `'left'`, `'right'`, `'above'` or `'below'` the text                 |
+| `size`         | by `place`  | height compared to the text: 1.5 behind, 1 beside, 0.7 above or below   |
+| `dx`, `dy`     | `0`         | moves the piece, measured in text heights with y pointing down          |
+| `rotate`       | `0`         | angle in degrees, clockwise                                             |
+| `gas`, `color` | as the sign | colour of this piece; a `color` array on the sign doesn't reach artwork |
+| `face`         | none        | paint under this piece                                                  |
+| `polarity`     | as the sign | lets one piece darken the wall while the rest of the sign glows         |
+| `tubes`        | `'piece'`   | `'path'` makes a tube of each part of the path                          |
+| `frame`        | none        | `[width, height]` of a drawing shared by several pieces                 |
+| `steady`       | `false`     | keeps the piece lit while a program blinks the rest                     |
+| `opaque`       | `false`     | hides the tubes behind the closed shapes of this piece                  |
 
-Several pieces can be cut from **one drawing**: give them the same
-`frame: [width, height]` (the drawing's design space) and identical placement,
-and they keep their registration — the multi-colour portrait pattern, where
-the hair, the face and the jacket are separate gases in one artwork.
+- Draw the line the tube should follow. The outline of a filled icon gives a double tube.
+- Round the corners in the drawing. Only the corners of text are rounded for you.
+- A flat piece, such as an underline, is sized by its width instead of its height.
+- To split one drawing into several colours, give all the pieces the same `frame` and placement, and
+  they stay lined up.
+- For two overlapping dice, put the rear one first in the list and make the front one `opaque`. The
+  rear tube ends just short of the front one. A tube that is completely covered disappears.
+- Path data that can't be read throws, and the sign stays as it was.
 
-Pieces can **overlap**: mark the front one `opaque: true` and its closed
-subpaths become a solid face that cuts the tubes of everything behind it in
-z-order, ending each rear run shy of the front edge — glass can't hide glass,
-so the sign maker ends the run. Cut ends read as the tube diving behind (no
-electrode stub); a fully covered tube disappears. That's the classic
-overlapping dice pair: rear die first in the list, front die `opaque`.
+## Painted letters
 
-Author **centrelines**: a filled icon's outline strokes as a double-walled
-silhouette. Put the bends in the path itself — text corners are auto-rounded,
-art is not. `pathToStrokes(d)` is exported on its own (pure, node-safe) for
-custom-font glyphs and 3D consumers.
+`face` paints each letter on the wall as a broad shape under its tube, like the lettering of an old
+cinema. The paint is visible when the tube is off, and catches its light when it is on. Give one
+colour, or an array with one for each line where `null` skips a line. An absorbing tube gives no
+light, so paint under it doesn't change.
 
-## Gas & colour
-
-`gas` picks what's in the glass — it sets the lit colour, how white-hot the
-core runs, and what the dead glass looks like: `'neon'` (the red-orange the
-medium is named for), `'argon'` (pale blue), `'helium'`, `'co2'`, and the
-phosphor-coated `'green'` / `'gold'` / `'rose'` (visibly painted even off).
-`color` overrides the lit colour — a single colour or **one per text line**
-(the NO / VACANCY pattern) — while the gas keeps shaping the core and the
-unlit glass. Patch `color: null` to go back to the gas. Under
-`polarity: 'absorb'` a gas discharges its own **ink** and a colour you name **is**
-the pigment — see below.
-
-## The light-theme answer: an element that shines dark
-
-A bloom cannot read against white — which normally means neon signs only live
-on dark walls. So the core ships one **invented** element:
-`polarity: 'absorb'`. Its discharge runs _dark_: the same graduated ramp,
-multiplied into the wall instead of added to it, so the tubes **ink** a pale
-surface — halation, hot core, arcing electrodes and all, just inverted.
+`outline: true` bends the tube around the edge of each letter instead of along its middle. It also
+takes an array with one entry for each line, though artwork follows only the single `true`. Outlined
+letters are wider, so add a little `letterSpacing`. Artwork with sharp corners doesn't outline well.
 
 ```ts
-createNeonSign(canvas, { text: 'dice', polarity: 'absorb' }); // wall defaults pale
-```
-
-Colours still come from `gas` and `color`, under two rules. Each **gas** carries
-its own ink — that is where the invention lives, and it is why a `co2` white tube
-inverts into a literal black light. A **colour you name** is the pigment itself,
-so its lightness means the same thing inking as it does lit: a pale tube lays down
-a faint mark, a saturated one a deep one, and two tubes of different lightness stay
-two tubes. That is what a gauge needs — a quiet track ring under a bright meter arc
-reads as one instrument in both themes, with one set of colours.
-
-The hot core is a **second coat** of the same pigment rather than a march to
-neutral black, so a green tube inks green at its very centre; and ink bleeds
-tighter than light blooms, because a pigment sits in the surface while light
-scatters on its way through the air. An unnamed `wall` follows the polarity
-(near-black when emitting, near-white when absorbing); `wall: null` under absorb
-assumes a **pale backdrop**, since a multiply with nothing behind it treats the
-missing surface as white. The
-non-luminous parts key off the **wall** rather than the polarity, because glass
-and metal are just objects on a surface and what they need is contrast with it:
-`glass` (the unlit tube) and `electrode` (the metal end caps) default light on a
-dark wall and dark on a pale one — near-black specks on white read as dirt, not
-hardware — and both take your own colour when you want one. Pair it with your
-app's theme and the sign belongs in both.
-
-Polarity is settable **per art piece** too, which is usually what a mixed sign
-wants: white dice can shine _black_ on a pale card while the gold lettering
-beside them still shines gold — it's the element that runs dark, not the
-circuit.
-
-## Programs — the flasher cam
-
-`program` is sign **hardware**, not content: `'steady'`, `'flash'` (the whole
-sign), `'chase'` (a dark slot running the sections), `'reveal'` (sequential
-strike on power-on/setText). `speed` multiplies the cam rate, but every
-program is **hard-capped below ~3 events/s** — a photosensitivity guard the
-speed knob cannot defeat — and `prefers-reduced-motion` degrades every program
-to steady, snaps strikes, and disables flicker/tired.
-
-## Options
-
-| option          | default       | notes                                                                               |
-| --------------- | ------------- | ----------------------------------------------------------------------------------- |
-| `text`          | `''`          | `'\n'` splits lines                                                                 |
-| `font`          | `'script'`    | `'script'` \| `'sans'` \| custom `NeonFont`                                         |
-| `art`           | —             | single-stroke pieces behind/beside the text (see Artwork)                           |
-| `gas`           | `'neon'`      | what's in the glass (colour, ink, hot core, dead-glass tint)                        |
-| `color`         | —             | override: one colour or one per line; the ink when absorbing                        |
-| `wall`          | per polarity  | behind the sign; `null` = transparent canvas                                        |
-| `polarity`      | `'emit'`      | `'absorb'` = the invented dark discharge; a named colour is the ink                 |
-| `on`            | `true`        | off is not blank — the unlit glass stays visible                                    |
-| `lineOn`        | all on        | per-line circuits                                                                   |
-| `wordOn`        | all on        | per-word circuits: HOTEL 0, NO 1, VACANCY 2 — the NO cuts out on its own            |
-| `wordColor`     | —             | per-word tube colour (`null` inherits the line/gas): the red NO on blue VACANCY     |
-| `glow`          | `0.7`         | halation strength                                                                   |
-| `face`          | —             | painted letter slabs under the tubes, lit by their own circuit; one per line        |
-| `outline`       | `false`       | bend the tube around the letterform (the HOTEL border); one flag or per line        |
-| `lineScale`     | all 1         | per-line glyph scale (the headline HOTEL at twice the NO VACANCY); tube width holds |
-| `glass`         | vs the wall   | the unlit tube (the gas still tints it)                                             |
-| `electrode`     | vs the wall   | the metal end caps: near-black on a dark wall, mid-grey on a pale one               |
-| `age`           | `0`           | wear 0..1: dimming → flickering tube → dead glass                                   |
-| `flicker`       | `0`           | electrical instability: sparse scheduled dips                                       |
-| `tired`         | `false`       | failing transformer: whole-sign dropouts + re-strikes                               |
-| `program`       | `'steady'`    | the flasher cam (rate-capped)                                                       |
-| `speed`         | `1`           | cam rate multiplier (the cap always wins)                                           |
-| `tubes`         | `'auto'`      | circuit granularity: per word; or `glyph` (channel letters) / `word` / `line`       |
-| `align`         | `'center'`    | per-line alignment                                                                  |
-| `lineSpacing`   | `1.1`         | baseline advance × the face's ascent+descent                                        |
-| `letterSpacing` | `0`           | extra tracking (fraction of cap height); breaks script joins                        |
-| `tilt`          | `0`           | text block tilt, degrees (negative rises left-to-right)                             |
-| `padding`       | `0.08`        | canvas margin fraction                                                              |
-| `strikeMs`      | `900`         | one tube's strike (0 = instant; forced by reduced motion)                           |
-| `sound`         | off           | `true` (= 0.5) or `0..1` — the hum that follows the glass                           |
-| `mains`         | `50`          | 50/60 Hz — the hum's fundamental is twice this                                      |
-| `theme`         | `'dark'`      | `'light'` / `'auto'` bundle the colour defaults (see Themes)                        |
-| `pixelRatio`    | `2`           | cap on devicePixelRatio                                                             |
-| `label`         | `'neon sign'` | `aria-label`; the shown text is appended; `''` hides                                |
-
-All options update live via `setOptions(patch)`. API: `setText(text)` (a
-change **re-glasses and strikes on**), `power(on)` (the wall switch),
-`jolt(section?)` + `sectionAt(clientX, clientY)` (see Tappable tubes),
-`resize()`, `snapshot()` (PNG data URL), `dispose()` (hands the canvas back
-clean). A sign is created lit — no boot animation; the strike show is opt-in
-via `power()` cycling, `setText`, or `program: 'reveal'`.
-
-## Tube sections — one tube per circuit
-
-A **section** is the unit that strikes, flickers, ages and dies together — one
-circuit, one bent tube, one electrode pair, and the pair always sits on the
-routed run's two free ends (where the bender starts and finishes, never
-wherever the font data happened to). Every stroke end in between is bare glass
-diving behind: the joints link through crossover runs bent back off the face
-plane and painted out — real but invisible, exactly the part of a sign you
-never see.
-
-`tubes` picks how much glass shares one circuit. `'auto'` (the default) wires
-**per word** — how a real sign is bent, a circuit of one glyph being no
-circuit; script words were always one bent tube. `tubes: 'glyph'` cuts to
-channel-letter circuits — per-letter tubes with their own pairs, per-letter
-strikes and per-letter wear (the classic dying-letter MOT L needs this, since
-a wired word lights and dies as one tube) — and `tubes: 'line'` gives one
-circuit per text line (per-line colours pair well).
-
-The switch panel matches: `lineOn` cuts whole lines, and `wordOn`/`wordColor`
-address WORDS, counted across the text in reading order — the motel sign
-proper, where the red NO (`wordColor: [null, '#ff3b30', null]`) strikes in and
-out on its own circuit (`wordOn: [true, full, true]`) while the blue VACANCY
-beside it never goes out. Cut glass stays on the wall; switching a circuit
-back on strikes it. `lineScale` sizes the typography per line — the headline
-HOTEL at twice the NO VACANCY under it — while the tube keeps its regular
-width whatever the letter size.
-
-## Painted faces & outlined letters
-
-`face` is the movie-motel pattern: each letterform painted on the panel as a
-**wide slab**, an object that catches the tube's light. The paint shows unlit
-(keyed against the wall, like the glass and the hardware) and is lit by **its
-own circuit** — the wash follows the section's level and sits brightest beside
-the glass, falling back to plain paint away from it — so strikes, flicker and
-the wear arc play across the letter itself, not just the tube. One colour or
-one per text line (`null` skips a line: `face: ['#e8e4da', null]` paints HOTEL
-and leaves NO VACANCY bare), and an art piece takes its own `face`. Paint
-never reaches the tube's brightness — a lit face is washed paint, not a second
-light source — and an absorbing tube gives no light to catch, so its face
-stays paint.
-
-`outline` completes the pattern: the tube is **bent around the letterform**
-instead of along it — a normal-width tube tracing the painted letter's border,
-the counters included, the way the classic HOTEL signs are built. The `face`
-paint keeps the letterform itself; the tube, its electrodes, strikes and taps
-all live on the contour (an O really is two tubes, the outer ring and the
-counter). One flag or one per line, like `face`. Outlined letters are wider
-than their skeletons, so pair with a little `letterSpacing`; art corners are
-not rounded and offset poorly, so outline is at its best on text.
-
-## The sound engine
-
-The sign's voice is **its electricity**. The transformer hum's level follows
-the lit glass, so a staggered strike flutters it in from silence as the tubes
-pop through their ignition flickers, wear dips duck it, and a dropout kills it
-dead — the only event sound is a subliminal solenoid tick as each tube's
-starter engages and its ignition takes (flavour, not foley). The voice is
-**`createHum({ volume, base })`**, exported on its own: a continuous synth
-over the shared, refcounted AudioContext (the mains-doubled fundamental plus
-detuned harmonics and a whisper of low-passed sizzle), driven by
-`setLevel(0..1)`. Held at 0 it tears its sources down; hidden tabs mute it.
-`createMechSound` (the mechanical cores' tick synth) rides along in the same
-vendored engine. Sound starts on the first user gesture — nothing to wire up.
-
-## Tappable tubes
-
-The sign attaches **no** pointer handlers — it's a display. It answers the
-geometry question instead, and owns what a disturbed tube does; you own when
-that happens:
-
-```ts
-canvas.addEventListener('pointerdown', (e) => {
-	const tube = sign.sectionAt(e.clientX, e.clientY); // null if the tap missed
-	if (tube != null) sign.jolt(tube); // that tube stutters
+createNeonSign(canvas, {
+	text: 'HOTEL\nNO VACANCY',
+	font: 'sans',
+	face: ['#e8e4da', null],
+	outline: [true, false],
+	letterSpacing: 0.15
 });
 ```
 
-`jolt(section?)` is a physical event on the model, not a canned effect: the
-core supplies the dip, the eased recovery, the stutter back through the
-ignition pops, the hum ducking with it, and the reduced-motion policy — the
-same behaviour `flicker` schedules on its own. Omit the index for a whole-sign
-shudder; dark and dead glass ignore it. _Effects_ stay yours: "flicker the die
-that lost", "pulse twice on a six" is app logic composed from `jolt`,
-`power` and `setText`.
+## Pale walls
 
-Accessibility follows split-flap's split: the canvas is an **image**
-(`role="img"`), never a widget. If tapping does something meaningful in your
-app, the semantics are yours — put a real control over or beside the sign.
+A glow can't show against white. `polarity: 'absorb'` is made up for that case: the tube darkens the
+wall as if its light were ink, with the same glow, bright core and flicker.
 
-## For 3D consumers
+```ts
+createNeonSign(canvas, { text: 'dice', polarity: 'absorb' }); // on a near-white wall
+```
 
-The text→tube pipeline is pure and exported: `layoutTubes(text, font, opts)`
-returns the corner-rounded centreline polylines + electrode ends per section
-in sign units (y-down, baseline 0) — extrude them into real tube geometry on
-your side, the way nixie's `nixieCathodes` tells the same story. Runs in bare
-node.
+- Each gas has an ink of its own. White `'co2'` becomes almost black.
+- A colour you set is used as the ink itself. A pale colour leaves a faint mark and a saturated one a
+  deep mark, so two tubes keep their difference in both polarities.
+- The wall is near-black for `'emit'` and near-white for `'absorb'`, unless you set it. `wall: null`
+  with `'absorb'` expects something pale behind the canvas.
+- `glass` and `electrode` default to whatever shows up against the wall.
 
-## Pixel signs
+## Programs
 
-For a game drawing into its own low-resolution raster, the sign comes as **whole-pixel
-tubes**. **`neonPixels(text, { capHeight, font, stroke, tubes, art, … })`** rasterises the
-`layoutTubes` sections, a capital `capHeight` rows tall, the tube 1 px wide (or `stroke`)
-and one pixel all the way round its curves: as parts `{ rects, line, word, art, ends,
-steady }`, `ends` being the electrode stubs, metal and never lit. **`neonLevels(layout, t,
-{ seed, age, program, speed, strikeMs, on, lineOn, wordOn })`** gives each part's light at
-`t` seconds: 0 unlit glass, the ghost to paint dim, 1 lit, up to 1.15 mid-strike. A switch
-is `true`, `false` or the time it came on, and the strike runs from then; the flasher keeps
-the canvas sign's floors, and wear is the seeded `wearLevels`. Both are pure, so a world
-that rewinds sees the same strike and the same flicker. The shape is the `PixelLayout`
-every glowbox core shares for pixel data.
+| `program`  | what happens                                                                            |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `'steady'` | the light stays on                                                                      |
+| `'flash'`  | the whole sign blinks                                                                   |
+| `'chase'`  | a dark gap runs along the tubes, at every fourth one; it needs several tubes to show    |
+| `'reveal'` | tubes light one after another on `power(true)` and `setText`, with artwork behind first |
+
+For photosensitive visitors, no tube blinks more than about three times a second, whatever `speed` is.
+
+## Wear and faults
+
+With `age` above 0 the tubes dim unevenly. Past about 0.7 the most worn one flickers, and from about
+0.95 it is dead glass and the next one flickers instead. For a sign with one dead letter, use
+`tubes: 'glyph'`.
+
+`tired: true` makes the whole sign drop out every 3 to 9 seconds for about a second, and then light
+again tube by tube.
+
+## Clicks
+
+The sign adds no event listeners. Listen on the canvas and ask `sectionAt` which tube was hit:
+
+```ts
+canvas.addEventListener('pointerdown', (e) => {
+	const tube = sign?.sectionAt(e.clientX, e.clientY);
+	if (tube != null) sign?.jolt(tube);
+});
+```
+
+`jolt` dips the tube and lets it catch again, and the hum dips with it. Dark and dead tubes don't
+react. Reduced motion leaves only the dip.
+
+Screen readers see the sign as an image. If tapping a tube does something that matters, put a real
+button over it, at the place `sectionRect` gives.
+
+## Sound
+
+The hum follows the light. It fades in as the tubes catch, dips with a worn tube and stops when the
+sign goes dark. Each tube also makes a faint tick as it lights. Browsers allow sound only after the
+visitor has clicked or typed. The sign waits for that by itself, and is silent in a hidden tab.
+
+`createHum({ volume, base })` is the hum on its own, with a `volume` of 0.5 and a `base` pitch of 100
+Hz. `setLevel(level)` from 0 to 1 drives it, and it also has `setVolume(volume)` and `dispose()`.
+`createMechSound` is exported too, and described in the
+[@glowbox/flip-dot README](https://github.com/eetu/glowbox/tree/main/packages/flip-dot#sound).
+
+## Themes
+
+| theme     | `polarity` | `wall`     |
+| --------- | ---------- | ---------- |
+| `'dark'`  | `'emit'`   | near-black |
+| `'light'` | `'absorb'` | near-white |
+
+`theme: 'auto'` follows the page's `prefers-color-scheme`. If you set `polarity` or `wall` yourself,
+your value stays through every theme change.
+
+## 3D scenes
+
+`layoutTubes(text, font, options)` returns the tubes as lines to extrude in a 3D engine. Each section
+has rounded `strokes` and the two `ends` where its electrodes go. Coordinates are in font units with y
+pointing down and the first baseline at 0, and a capital in the built-in fonts is 21 units tall. The
+options are those under [Text and layout](#text-and-layout) except `text`, `font` and `padding`. It
+runs in Node too.
+
+## Pixel data for games
+
+For a game that draws into its own low-resolution raster, the tubes also come as rectangles on whole
+pixels.
 
 ```ts
 import { neonLevels, neonPixels } from '@glowbox/neon';
 
 const sign = neonPixels('OPEN', { capHeight: 9, font: 'sans', letterSpacing: 1 / 8 });
+
+// on every frame, with `t` in seconds
 const levels = neonLevels(sign, t, { seed: 7, age: 0.8, on: dusk });
 sign.parts.forEach(({ rects }, i) => {
 	for (const r of rects) fill(levels[i] ? lit(levels[i]) : ghost, x0 + r.x, y0 + r.y, r.w, r.h);
 });
 ```
 
-Sans capitals read from a **7 px** cap height given a pixel of tracking (`letterSpacing:
-1 / (capHeight - 1)`; without it T and E weld into one bar), sans lowercase from about
-**9 px**, script from about **16 px** (its lowercase is 9/21 of the cap: 7 rows). At 1 px a tube
-reads as a thin font until something glows: the export leaves out the blur passes (paint
-the lit rects as light sources and let the scene's light spill), the hot core, `absorb`
-compositing and `outline` contours. The canvas sign drops its electrodes under a 28 px cap
-height; at pixel scale paint the stubs dim, or not at all.
+`neonPixels(text, options)` takes `capHeight` in pixels, `font`, a tube width `stroke` (1), and the
+same options as `layoutTubes` except `outline`. It returns `{ width, height, parts }`, with a part
+`{ rects, ends, line, word, art, steady }` for each tube. `ends` are the metal electrodes, which never
+light. A `capHeight` below 1 or a size that isn't a finite number throws a `RangeError`.
 
-## Performance
+`neonLevels(layout, t, options)` returns the light of each part at a time in seconds. 0 is unlit glass
+to paint dimly, 1 is lit, and a tube reaches 1.15 for a moment as it catches.
 
-Path2D per section, built lazily and cached until the text/font changes;
-passes are stroked with `shadowBlur` capped and an LOD that drops halation and
-electrodes below ~28 px cap height. A sign is typically 5–30 sections — the
-render loop stops the moment the last transient settles.
+| option             | default         | what it does                                                                  |
+| ------------------ | --------------- | ----------------------------------------------------------------------------- |
+| `seed`             | `0`             | picks which tubes wear and how they flicker; the same seed repeats exactly    |
+| `age`              | `0`             | wear, 0 to 1                                                                  |
+| `program`, `speed` | `'steady'`, `1` | as on the canvas, with the same speed limit                                   |
+| `strikeMs`         | `900`           | how long a tube takes to light                                                |
+| `on`               | `true`          | `true`, `false`, or the time the sign was switched on, so it lights from then |
+| `lineOn`, `wordOn` | all on          | the same for each line and word                                               |
 
-## Themes
+The smallest sizes that read well:
 
-`theme` bundles the two options that decide how a sign lives on a page: `'dark'` (the
-default — lit tubes on a near-black wall), `'light'` (`polarity: 'absorb'` on a
-near-white wall, because a bloom cannot read against white), or `'auto'` to follow the
-page's `prefers-color-scheme`. Set `polarity` or `wall` yourself and that half is yours
-from then on.
+| letters                | `capHeight` | note                                                                                    |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| `'sans'` capitals      | 7 px        | add a pixel between letters with `letterSpacing: 1 / (capHeight - 1)`, or T and E merge |
+| `'sans'` small letters | 9 px        |                                                                                         |
+| `'script'`             | 16 px       | small letters are then 7 px tall                                                        |
 
----
+The data has no glow, bright core, absorbing ink or outlines. At one pixel wide a tube looks like a
+thin font until something glows, so treat the lit rectangles as light sources in your scene. Paint the
+electrodes dimly or leave them out.
 
-Framework wrappers ship `<NeonSign>` alongside the other cores:
-**[@glowbox/svelte](https://www.npmjs.com/package/@glowbox/svelte)** ·
-**[@glowbox/react](https://www.npmjs.com/package/@glowbox/react)** ·
-**[@glowbox/vue](https://www.npmjs.com/package/@glowbox/vue)**. Pairs with
-**[@glowbox/crt](https://www.npmjs.com/package/@glowbox/crt)**. Live demo:
-<https://eetu.github.io/glowbox/neon> — turn the sound on, and let the
-Cocktails show power-cycle once.
+MIT licensed.
