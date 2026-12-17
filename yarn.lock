@@ -297,7 +297,7 @@ __metadata:
   resolution: "@glowbox/crt@workspace:packages/crt"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -315,7 +315,7 @@ __metadata:
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
     "@glowbox/led-grid": "workspace:^"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -333,7 +333,7 @@ __metadata:
   resolution: "@glowbox/flip-dot@workspace:packages/flip-dot"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -350,7 +350,7 @@ __metadata:
   resolution: "@glowbox/lcd@workspace:packages/lcd"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -367,7 +367,7 @@ __metadata:
   resolution: "@glowbox/led-grid@workspace:packages/led-grid"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -384,7 +384,7 @@ __metadata:
   resolution: "@glowbox/neon@workspace:packages/neon"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -401,7 +401,7 @@ __metadata:
   resolution: "@glowbox/nixie@workspace:packages/nixie"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -426,7 +426,7 @@ __metadata:
     "@glowbox/seven-segment": "workspace:^"
     "@glowbox/split-flap": "workspace:^"
     "@glowbox/vfd": "workspace:^"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@types/react": "npm:^19"
     "@types/react-dom": "npm:^19"
     "@vitejs/plugin-react": "npm:^6"
@@ -451,7 +451,7 @@ __metadata:
   resolution: "@glowbox/seven-segment@workspace:packages/seven-segment"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -468,7 +468,7 @@ __metadata:
   resolution: "@glowbox/split-flap@workspace:packages/split-flap"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -542,7 +542,7 @@ __metadata:
   resolution: "@glowbox/vfd@workspace:packages/vfd"
   dependencies:
     "@anarkisti/eslint-config": "npm:^1"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
@@ -567,7 +567,7 @@ __metadata:
     "@glowbox/seven-segment": "workspace:^"
     "@glowbox/split-flap": "workspace:^"
     "@glowbox/vfd": "workspace:^"
-    "@microsoft/api-extractor": "npm:^7.60"
+    "@microsoft/api-extractor": "npm:^7.61"
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     "@vue/compiler-dom": "npm:^3.5"
@@ -720,37 +720,37 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@microsoft/api-extractor-model@npm:7.33.17":
-  version: 7.33.17
-  resolution: "@microsoft/api-extractor-model@npm:7.33.17"
+"@microsoft/api-extractor-model@npm:7.33.18":
+  version: 7.33.18
+  resolution: "@microsoft/api-extractor-model@npm:7.33.18"
   dependencies:
     "@microsoft/tsdoc": "npm:~0.17.0"
     "@microsoft/tsdoc-config": "npm:~0.18.2"
-    "@rushstack/node-core-library": "npm:5.25.3"
-  checksum: 10/c1267fbcf6f1c3e679414ddfab7c502db704f3545f644281883c2820f172bebd7f29013ab4711c6881bec0213f8a8c9ab2efac8dc9b4ee6e8d3b589d7f7590b6
+    "@rushstack/node-core-library": "npm:5.25.4"
+  checksum: 10/2b5babab5883c13b0c7ca3cd108e3d58ff0c18cc610c0d2ac678cdb2b5084acb0178d2477c9d89a9925c8970b2d63d83454dcaa93d92ce6f3ddc5a42c1a299e2
   languageName: node
   linkType: hard
 
-"@microsoft/api-extractor@npm:^7.60":
-  version: 7.60.2
-  resolution: "@microsoft/api-extractor@npm:7.60.2"
+"@microsoft/api-extractor@npm:^7.61":
+  version: 7.61.0
+  resolution: "@microsoft/api-extractor@npm:7.61.0"
   dependencies:
-    "@microsoft/api-extractor-model": "npm:7.33.17"
+    "@microsoft/api-extractor-model": "npm:7.33.18"
     "@microsoft/tsdoc": "npm:~0.17.0"
     "@microsoft/tsdoc-config": "npm:~0.18.2"
-    "@rushstack/node-core-library": "npm:5.25.3"
+    "@rushstack/node-core-library": "npm:5.25.4"
     "@rushstack/rig-package": "npm:0.7.4"
-    "@rushstack/terminal": "npm:0.24.9"
-    "@rushstack/ts-command-line": "npm:5.3.19"
+    "@rushstack/terminal": "npm:0.24.10"
+    "@rushstack/ts-command-line": "npm:5.3.20"
     diff: "npm:~8.0.2"
-    minimatch: "npm:10.2.3"
+    minimatch: "npm:~11.0.9"
     resolve: "npm:~1.22.1"
     semver: "npm:~7.7.4"
     source-map: "npm:~0.6.1"
     typescript: "npm:6.0.3"
   bin:
     api-extractor: bin/api-extractor
-  checksum: 10/f6b4e7007e67ed394f0b6437fa3c88fe824d6460ec008cba7bce9d7f654d336bf604adbf0d33d4e8a73823cdc240e6df4d0bc01cd98c3dde9fea718e010dade8
+  checksum: 10/f13359276f98427276a7191ccde4635f7db01183c4f8ca0f01d51f9d4e6d25321a3170b525a796f016056d128a145605ffd82192eaa2693e3232602d82c1d6dd
   languageName: node
   linkType: hard
 
@@ -1061,9 +1061,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rushstack/node-core-library@npm:5.25.3":
-  version: 5.25.3
-  resolution: "@rushstack/node-core-library@npm:5.25.3"
+"@rushstack/node-core-library@npm:5.25.4":
+  version: 5.25.4
+  resolution: "@rushstack/node-core-library@npm:5.25.4"
   dependencies:
     ajv: "npm:~8.20.0"
     ajv-draft-04: "npm:~1.0.0"
@@ -1078,7 +1078,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/node":
       optional: true
-  checksum: 10/56ff1d5471c875e5ad353cc8d17b5661704bbb9a4bfd365fc5100be7659a3237cce001dcfc92aa41e6d04c24e5422c89bec5fa575a253ca339f52f42f7941f28
+  checksum: 10/b863f5b6a73646b2ce87a396b81f4ac36a8517b565c4a583cc3c44b3715e4cb80d73c84900b1f8a32e4e36f052a7c91e5f7880637e775a6eae4591604262b61f
   languageName: node
   linkType: hard
 
@@ -1104,11 +1104,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rushstack/terminal@npm:0.24.9":
-  version: 0.24.9
-  resolution: "@rushstack/terminal@npm:0.24.9"
+"@rushstack/terminal@npm:0.24.10":
+  version: 0.24.10
+  resolution: "@rushstack/terminal@npm:0.24.10"
   dependencies:
-    "@rushstack/node-core-library": "npm:5.25.3"
+    "@rushstack/node-core-library": "npm:5.25.4"
     "@rushstack/problem-matcher": "npm:0.2.1"
     supports-color: "npm:~8.1.1"
   peerDependencies:
@@ -1116,19 +1116,19 @@ __metadata:
   peerDependenciesMeta:
     "@types/node":
       optional: true
-  checksum: 10/8cf27a2f89d36ad372e413d994027acc0c7f8cc17a1ad0be157820ab645e00cb73ab2cb93d3dbfaed99147d53eccf1b74405c91f662bc44176e30fc4f2340e92
+  checksum: 10/a9356a5763d46a1870f4a378aeb4cd7b4142af891a50d79c06bc0077287a9de7b831e6232293fc55eeb6d4b8a5f7decedb7cc308629278b2c32e16f75bb6e2ea
   languageName: node
   linkType: hard
 
-"@rushstack/ts-command-line@npm:5.3.19":
-  version: 5.3.19
-  resolution: "@rushstack/ts-command-line@npm:5.3.19"
+"@rushstack/ts-command-line@npm:5.3.20":
+  version: 5.3.20
+  resolution: "@rushstack/ts-command-line@npm:5.3.20"
   dependencies:
-    "@rushstack/terminal": "npm:0.24.9"
+    "@rushstack/terminal": "npm:0.24.10"
     "@types/argparse": "npm:1.0.38"
     argparse: "npm:~1.0.9"
     string-argv: "npm:~0.3.1"
-  checksum: 10/03f097299b33487e6f35d8d7e0af32507983322a1bf8ab820b1ebb74b0d12cee2f5871e158c4906909a496a9cdd9a7ca63ca6d0a8f91244c66cfa3d0124c8a24
+  checksum: 10/f0e73fb27753ced0e8e4130093b59e5bf26678c46dcb449b6d3d10de384572f02f3f9daf9e2f055f08b3e97974956f7cc21af3af5962a84a9978d28a14076766
   languageName: node
   linkType: hard
 
@@ -1919,15 +1919,6 @@ __metadata:
   dependencies:
     balanced-match: "npm:^4.0.2"
   checksum: 10/cd8109849fc4a8688a8f99fba0fe461f1f0f821bfb534ea7c74f6068b46521d1bd2bbdd10d59b1a23e2ce1e14def98498518e790efad2534c37e862d522dfd71
-  languageName: node
-  linkType: hard
-
-"brace-expansion@npm:^5.0.2":
-  version: 5.0.12
-  resolution: "brace-expansion@npm:5.0.12"
-  dependencies:
-    balanced-match: "npm:^4.0.2"
-  checksum: 10/65b550f1836e3b43f512f12afbc3be96616eee5c353e16d70181b7dffec8c08beabffb51d69a3bbdb27d675840725cbab025fda9d10716b5cda7dd864dc7bc4a
   languageName: node
   linkType: hard
 
@@ -3178,15 +3169,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:10.2.3":
-  version: 10.2.3
-  resolution: "minimatch@npm:10.2.3"
-  dependencies:
-    brace-expansion: "npm:^5.0.2"
-  checksum: 10/186c6a6ce9f7a79ae7776efc799c32d1a6670ebbcc2a8756e6cb6ec4aab7439a6ca6e592e1a6aac5f21674eefae5b19821b8fa95072a4f4567da1ae40eb6075d
-  languageName: node
-  linkType: hard
-
 "minimatch@npm:^10.2.2":
   version: 10.2.5
   resolution: "minimatch@npm:10.2.5"
@@ -3212,6 +3194,16 @@ __metadata:
   dependencies:
     brace-expansion: "npm:^5.0.8"
   checksum: 10/a5e43f7c57d6061a77da320b42aa35ffff826030cf67c83c0eee47a26ede4d66486935881492b968c609bf27a7d48cc4b9f54b2806643cd8fb792fcf9240cc1b
+  languageName: node
+  linkType: hard
+
+"minimatch@npm:~11.0.9":
+  version: 11.0.12
+  resolution: "minimatch@npm:11.0.12"
+  dependencies:
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10/e91cdc9fd73db09df01fac0265684b51afac62b45b99ffc4939f608b28ef6b2c4372d85e4ca3bf9198cd88c168edf385755746056842deeeec05befc5362867c
   languageName: node
   linkType: hard
 
