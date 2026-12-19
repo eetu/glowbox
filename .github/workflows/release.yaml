@@ -53,6 +53,8 @@ jobs:
               exit 1
             fi
           done
+      - name: CHANGELOG.md has the version's notes
+        uses: eetu/actions/release-notes@22105e17aed5ade37e93ccb2c670477aa0076109 # v1.0.0
       - name: Validate & build
         run: |
           yarn() { node .yarn/releases/yarn-*.cjs "$@"; }
@@ -127,3 +129,16 @@ jobs:
             # Absolute: npm reads a bare `dir/file.tgz` as a GitHub `user/repo` spec.
             npm publish "$GITHUB_WORKSPACE/tarballs/$pkg.tgz" --provenance --access public --tag "$DIST_TAG"
           done
+
+  # The GitHub release, its notes CHANGELOG.md's section for the version and its compare link.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: eetu/actions/release-notes@22105e17aed5ade37e93ccb2c670477aa0076109 # v1.0.0
+        with:
+          create: true
