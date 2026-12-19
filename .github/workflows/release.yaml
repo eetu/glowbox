@@ -54,7 +54,7 @@ jobs:
             fi
           done
       - name: CHANGELOG.md has the version's notes
-        run: scripts/release-notes.sh "$TAG" >/dev/null
+        uses: eetu/actions/release-notes@22105e17aed5ade37e93ccb2c670477aa0076109 # v1.0.0
       - name: Validate & build
         run: |
           yarn() { node .yarn/releases/yarn-*.cjs "$@"; }
@@ -139,11 +139,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Release unless released
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
-          pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
-          scripts/release-notes.sh "$TAG" |
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file - $pre
+      - uses: eetu/actions/release-notes@22105e17aed5ade37e93ccb2c670477aa0076109 # v1.0.0
+        with:
+          create: true
