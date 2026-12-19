@@ -1220,12 +1220,27 @@ generic `@glowbox/core`.)
   page/glass colour (`color` + `background` retint glow and glass together). Compose a
   row of tubes into a clock or counter.
 
-[1.4.0]: https://github.com/eetu/glowbox/releases/tag/v1.4.0
-[1.3.1]: https://github.com/eetu/glowbox/releases/tag/v1.3.1
-[1.3.0]: https://github.com/eetu/glowbox/releases/tag/v1.3.0
-[1.2.0]: https://github.com/eetu/glowbox/releases/tag/v1.2.0
-[1.1.1]: https://github.com/eetu/glowbox/releases/tag/v1.1.1
-[1.1.0]: https://github.com/eetu/glowbox/releases/tag/v1.1.0
-[1.0.1]: https://github.com/eetu/glowbox/releases/tag/v1.0.1
-[1.0.0]: https://github.com/eetu/glowbox/releases/tag/v1.0.0
+[Unreleased]: https://github.com/eetu/glowbox/compare/v1.13.2...HEAD
+[1.13.2]: https://github.com/eetu/glowbox/compare/v1.13.1...v1.13.2
+[1.13.1]: https://github.com/eetu/glowbox/compare/v1.13.0...v1.13.1
+[1.13.0]: https://github.com/eetu/glowbox/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/eetu/glowbox/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/eetu/glowbox/compare/v1.10.0...v1.11.0
+[1.10.0]: https://github.com/eetu/glowbox/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/eetu/glowbox/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/eetu/glowbox/compare/v1.7.1...v1.8.0
+[1.7.1]: https://github.com/eetu/glowbox/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/eetu/glowbox/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/eetu/glowbox/compare/0d2e8de...v1.6.0
+[1.5.1]: https://github.com/eetu/glowbox/compare/218aed4...0d2e8de
+[1.5.0]: https://github.com/eetu/glowbox/compare/v1.4.1...218aed4
+[1.4.1]: https://github.com/eetu/glowbox/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/eetu/glowbox/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/eetu/glowbox/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/eetu/glowbox/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/eetu/glowbox/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/eetu/glowbox/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/eetu/glowbox/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/eetu/glowbox/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/eetu/glowbox/compare/v1.0.0-rc.3...v1.0.0
 [1.0.0-rc.3]: https://github.com/eetu/glowbox/releases/tag/v1.0.0-rc.3
