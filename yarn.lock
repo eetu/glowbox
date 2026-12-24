@@ -497,8 +497,8 @@ __metadata:
     "@types/node": "npm:^26"
     "@types/three": "npm:^0.187.0"
     eslint: "npm:^10"
-    svelte: "npm:^5.60"
-    svelte-check: "npm:^4.7"
+    svelte: "npm:^5.61"
+    svelte-check: "npm:^4.8"
     three: "npm:^0.187.0"
     typescript: "npm:^6"
     vite: "npm:^8.4"
@@ -526,8 +526,8 @@ __metadata:
     eslint: "npm:^10"
     playwright: "npm:^1.65"
     size-limit: "npm:^14"
-    svelte: "npm:^5.60"
-    svelte-check: "npm:^4.7"
+    svelte: "npm:^5.61"
+    svelte-check: "npm:^4.8"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vitest: "npm:^5"
@@ -1191,8 +1191,8 @@ __metadata:
   linkType: hard
 
 "@sveltejs/kit@npm:^3.5":
-  version: 3.5.2
-  resolution: "@sveltejs/kit@npm:3.5.2"
+  version: 3.5.3
+  resolution: "@sveltejs/kit@npm:3.5.3"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     "@rolldown/pluginutils": "npm:^1.0.1"
@@ -1216,7 +1216,7 @@ __metadata:
       optional: true
   bin:
     svelte-kit: svelte-kit.js
-  checksum: 10/3a45798142d2393fa2c8040916b7a624fef18366525c6608355a1b41c3745d456fcca68e1f0276f591ecbe9b88c0be6ec3c7c0b19e280482bdf889ba6308b8d6
+  checksum: 10/bb83fe071beeae9a2dcb2882d60785181d3043339f7dddee7b1e0b8a8c058cb34b5c370cfb437746eab66331fb07685c9e8c79996f3c8630955df59764c9dadb
   languageName: node
   linkType: hard
 
@@ -1224,6 +1224,13 @@ __metadata:
   version: 0.2.3
   resolution: "@sveltejs/load-config@npm:0.2.3"
   checksum: 10/cafc9bdf01ff68af1dbba16c416f688a855e0090497fb6855925177ae030775a5c0919243ffd6633046bb22f195e3f128a823345929f26acbf10490777caf030
+  languageName: node
+  linkType: hard
+
+"@sveltejs/load-config@npm:^0.2.4":
+  version: 0.2.4
+  resolution: "@sveltejs/load-config@npm:0.2.4"
+  checksum: 10/557b08ea993f5f1e0707c431ef252184ab098c1f2bd8faffc3880b3b5b186843b5d67b9735ff5b1d3696daee3fdcd72ebb8ac1dfcec37c1c29aa2a9bd2390d83
   languageName: node
   linkType: hard
 
@@ -2737,7 +2744,7 @@ __metadata:
     prettier: "npm:^3.10.2"
     prettier-plugin-svelte: "npm:^4.2.0"
     size-limit: "npm:^14"
-    svelte: "npm:^5.60"
+    svelte: "npm:^5.61"
     typescript: "npm:^6.0.2"
   languageName: unknown
   linkType: soft
@@ -3962,22 +3969,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svelte-check@npm:^4.7":
-  version: 4.7.9
-  resolution: "svelte-check@npm:4.7.9"
+"svelte-check@npm:^4.8":
+  version: 4.8.1
+  resolution: "svelte-check@npm:4.8.1"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.25"
-    "@sveltejs/load-config": "npm:^0.2.3"
+    "@sveltejs/load-config": "npm:^0.2.4"
     chokidar: "npm:^4.0.1"
     fdir: "npm:^6.2.0"
     picocolors: "npm:^1.0.0"
     sade: "npm:^1.7.4"
   peerDependencies:
     svelte: ^4.0.0 || ^5.0.0
-    typescript: ^5.0.0 || ^6.0.0
+    typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
   bin:
     svelte-check: bin/svelte-check
-  checksum: 10/20c80350d73b98ef1356ddf1da6f2334cae768b8df389a85009b6c5b2f323f25aaa4418dd2bb346c41a654ed13fb85ea5fe536e14d2912b03aabbd9b80384ded
+  checksum: 10/408fc69e4cb4d6909da721a48fd1e28677e011f4aff7ce92b4ec7047a501461b05aac21f1cfb400f0fcac77414540a0211b857927f46c37f254099f488ae80cd
   languageName: node
   linkType: hard
 
@@ -4014,9 +4021,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svelte@npm:^5.60":
-  version: 5.60.2
-  resolution: "svelte@npm:5.60.2"
+"svelte@npm:^5.61":
+  version: 5.61.1
+  resolution: "svelte@npm:5.61.1"
   dependencies:
     "@jridgewell/remapping": "npm:^2.3.5"
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
@@ -4033,7 +4040,7 @@ __metadata:
     locate-character: "npm:^3.0.0"
     magic-string: "npm:^0.30.11"
     zimmerframe: "npm:^1.1.2"
-  checksum: 10/41d58adb96c13b6c33adb30ad933de74e18e4a23eef143659442924f50d24effabe837cda1696c2a1c89a98e762de1dcd64704f69d6a1808a20c65c25bb7bd8e
+  checksum: 10/1d3f997410a2921f84b6a23a2c3d2756f9256db1ba33fb3ec97d9374e30bd586af419c5ddc8d3fbe8cfd94db7aa238d9f298c01156d0523955451aafcd4deaa7
   languageName: node
   linkType: hard
 
