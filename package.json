@@ -25,7 +25,7 @@
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
 		"size-limit": "^14",
-		"svelte": "^5.60",
+		"svelte": "^5.61",
 		"typescript": "^6.0.2"
 	}
 }
