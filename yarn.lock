@@ -301,7 +301,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -320,7 +320,7 @@ __metadata:
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
     gifuct-js: "npm:^2"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -337,7 +337,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -354,7 +354,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -371,7 +371,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -388,7 +388,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -405,7 +405,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -433,7 +433,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     react: "npm:^19"
     react-dom: "npm:^19"
     typescript: "npm:^6"
@@ -455,7 +455,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -472,7 +472,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -490,7 +490,7 @@ __metadata:
     "@glowbox/nixie": "workspace:^"
     "@glowbox/svelte": "workspace:^"
     "@lucide/svelte": "npm:^1.89"
-    "@playwright/test": "npm:^1.65"
+    "@playwright/test": "npm:^1.66"
     "@sveltejs/adapter-static": "npm:^4.0.1"
     "@sveltejs/kit": "npm:^3.5"
     "@sveltejs/vite-plugin-svelte": "npm:^7"
@@ -524,7 +524,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     size-limit: "npm:^14"
     svelte: "npm:^5.61"
     svelte-check: "npm:^4.8"
@@ -546,7 +546,7 @@ __metadata:
     "@vitest/browser": "npm:^5"
     "@vitest/browser-playwright": "npm:^5"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -573,7 +573,7 @@ __metadata:
     "@vue/compiler-dom": "npm:^3.5"
     "@vue/test-utils": "npm:^2.6"
     eslint: "npm:^10"
-    playwright: "npm:^1.65"
+    playwright: "npm:^1.66"
     typescript: "npm:^6"
     vite: "npm:^8.4"
     vite-plugin-dts: "npm:^5"
@@ -794,14 +794,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:^1.65":
-  version: 1.65.2
-  resolution: "@playwright/test@npm:1.65.2"
+"@playwright/test@npm:^1.66":
+  version: 1.66.0
+  resolution: "@playwright/test@npm:1.66.0"
   dependencies:
-    playwright: "npm:1.65.2"
+    playwright: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
+  checksum: 10/5865fffc8eb10b52fe1df15678f9c5883800dbb1bf5397bea17f1f3fe18d9ad8c1efde21140f10781273d7580c44ddaa6c778d2209ae1e2198738200c9dcce4e
   languageName: node
   linkType: hard
 
@@ -3462,23 +3462,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.2":
-  version: 1.65.2
-  resolution: "playwright-core@npm:1.65.2"
+"playwright-core@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright-core@npm:1.66.0"
   bin:
     playwright-core: cli.js
-  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
+  checksum: 10/62b0c7d47c497720d2834208b815cfdcc9112b2896131c6c48fe619770a78811d85e58e424acb9fbb38fd8b8ec66624e49bc86798cc57bbf79da9f67b7b8b68b
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.2, playwright@npm:^1.65":
-  version: 1.65.2
-  resolution: "playwright@npm:1.65.2"
+"playwright@npm:1.66.0, playwright@npm:^1.66":
+  version: 1.66.0
+  resolution: "playwright@npm:1.66.0"
   dependencies:
-    playwright-core: "npm:1.65.2"
+    playwright-core: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
+  checksum: 10/e9927da6c08be7585195fb704dab574eb30fc771c97386407d299092cc77bc4532a517727ec9ccbfb595435e6f218982b0a42e1f82845a9453e89194b0ee6098
   languageName: node
   linkType: hard
 
