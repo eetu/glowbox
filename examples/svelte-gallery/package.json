@@ -27,13 +27,13 @@
 	"devDependencies": {
 		"@anarkisti/eslint-config": "^1",
 		"@playwright/test": "^1.66",
-		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.5",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7",
 		"@sveltejs/vite-plugin-svelte": "^7",
 		"@types/node": "^26",
 		"@types/three": "^0.187.0",
 		"eslint": "^10",
-		"svelte": "^5.61",
+		"svelte": "^5.63",
 		"svelte-check": "^4.8",
 		"typescript": "^6",
 		"vite": "^8.4"

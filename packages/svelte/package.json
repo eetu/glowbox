@@ -84,7 +84,7 @@
 		"eslint": "^10",
 		"playwright": "^1.66",
 		"size-limit": "^14",
-		"svelte": "^5.61",
+		"svelte": "^5.63",
 		"svelte-check": "^4.8",
 		"typescript": "^6",
 		"vite": "^8.4",
